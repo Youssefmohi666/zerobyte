@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+
+{% block title %}Our Services — Zero Byte{% endblock %}
+
+{% block content %}
+    <!-- ===== SERVICES HERO ===== -->
+    <section class="hero section" id="services-hero" style="min-height: 50vh; padding-top: 150px;">
+        <div class="container">
+            <div class="hero-content">
+                <div class="hero-badge">
+                    <span class="pulse-dot"></span>
+                    <span>Expertise & Education</span>
+                </div>
+                <h1>Advanced Security <span class="gradient-text">Solutions</span><br>and Elite <span
+                        class="gradient-text">Training</span>.</h1>
+                <p class="hero-arabic">
+                    نقدم خدمات تقييم أمني احترافية، بالإضافة إلى برامج تدريبية تهدف لبناء جيل جديد من خبراء الأمن السيبراني.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== SERVICES GRID ===== -->
+    <section class="services section reveal">
+        <div class="container">
+            <div class="section-label">What We Offer</div>
+            <h2 class="section-title">Our <span class="gradient-text">Specializations</span></h2>
+            
+            <div class="services-grid">
+                <!-- Pentesting -->
+                <div class="service-card">
+                    <div class="service-icon">⚔️</div>
+                    <h3>Ethical Pentesting</h3>
+                    <p>Comprehensive security assessments of your infrastructure to identify and patch vulnerabilities before real attackers find them.</p>
+                    <ul class="service-features">
+                        <li>Web Application Testing</li>
+                        <li>Network Penetration Testing</li>
+                        <li>Mobile App Security</li>
+                        <li>Cloud Infrastructure Audit</li>
+                    </ul>
+                </div>
+
+                <!-- SOC Analyst -->
+                <div class="service-card active">
+                    <div class="service-icon">🛡️</div>
+                    <h3>SOC Analyst Training</h3>
+                    <p>Master the art of blue teaming. Learn to detect, analyze, and respond to security incidents in a modern SOC environment.</p>
+                    <ul class="service-features">
+                        <li>SIEM/SOAR Training</li>
+                        <li>Incident Response Protocols</li>
+                        <li>Threat Hunting Labs</li>
+                        <li>Log Analysis & Forensics</li>
+                    </ul>
+                </div>
+
+                <!-- Tools -->
+                <div class="service-card">
+                    <div class="service-icon">⚙️</div>
+                    <h3>Security Tools</h3>
+                    <p>We develop and maintain custom security scripts and tools to automate reconnaissance and exploitation for Red Teams.</p>
+                    <ul class="service-features">
+                        <li>Custom Recon Scripts</li>
+                        <li>Automated Scanner Dev</li>
+                        <li>Open-Source Extensions</li>
+                        <li>Security Benchmarking Tools</li>
+                    </ul>
+                </div>
+
+                <!-- Courses -->
+                <div class="service-card">
+                    <div class="service-icon">📚</div>
+                    <h3>Expert-Led Courses</h3>
+                    <p>Comprehensive training programs designed to take you from zero knowledge to a professional-grade cybersecurity expert.</p>
+                    <ul class="service-features">
+                        <li>Red Team Fundamentals</li>
+                        <li>Web Pentesting Masterclass</li>
+                        <li>Network Exploitation 101</li>
+                        <li>Prep for OSCP/CEH Certs</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+{% endblock %}

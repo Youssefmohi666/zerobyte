@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+
+{% block title %}Pricing Plans — Zero Byte{% endblock %}
+
+{% block content %}
+    <!-- ===== PRICING HERO ===== -->
+    <section class="hero section" id="pricing-hero" style="min-height: 40vh; padding-top: 150px;">
+        <div class="container">
+            <div class="hero-content text-center" style="max-width: 100%;">
+                <div class="hero-badge" style="margin: 0 auto 28px auto;">
+                    <span class="pulse-dot"></span>
+                    <span>Transparent Pricing</span>
+                </div>
+                <h1>Invest in Your <span class="gradient-text">Future</span></h1>
+                <p class="hero-arabic" style="margin: 0 auto 40px auto; text-align: center;">
+                    خطة واحدة كاملة — اختر طريقة الدفع التي تناسب ميزانيتك.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== PRICING SECTION ===== -->
+    <section class="pricing section reveal" id="pricing" style="padding-top: 0;">
+        <div class="container">
+            <div class="pricing-single">
+                <!-- Payment Toggle -->
+                <div class="payment-toggle">
+                    <button class="toggle-btn active" id="toggleCash" onclick="selectPaymentPlan('cash')">
+                        <span class="toggle-icon">💰</span>
+                        <span class="toggle-label">كاش</span>
+                    </button>
+                    <button class="toggle-btn" id="toggleInstallment" onclick="selectPaymentPlan('installment')">
+                        <span class="toggle-icon">📅</span>
+                        <span class="toggle-label">تقسيط</span>
+                    </button>
+                </div>
+
+                <!-- Cash Plan Display -->
+                <div class="plan-display" id="cashDisplay">
+                    <div class="plan-badge-inline">🔥 أفضل عرض — وفر 600 جنيه</div>
+                    <div class="plan-main-price">
+                        <span class="price-big">2,500</span>
+                        <span class="price-currency-big">EGP</span>
+                    </div>
+                    <div class="price-was">بدلاً من <span class="strikethrough">3,100 EGP</span></div>
+                    <ul class="plan-perks">
+                        <li>✅ كل الموديولات (10 موديولات)</li>
+                        <li>✅ خصم 600 جنيه</li>
+                        <li>✅ دفعة واحدة — ابدأ فوراً</li>
+                        <li>✅ شهادة إتمام الكورس</li>
+                        <li>✅ دعم VIP</li>
+                    </ul>
+                </div>
+
+                <!-- Installment Plan Display -->
+                <div class="plan-display hidden" id="installmentDisplay">
+                    <div class="plan-badge-inline installment-badge">📅 نظام التقسيط — بدون خصم</div>
+                    <div class="plan-main-price">
+                        <span class="price-big">3,000</span>
+                        <span class="price-currency-big">EGP</span>
+                    </div>
+                    <div class="price-was">على 3 أقساط</div>
+                    <div class="installment-breakdown">
+                        <div class="installment-step">
+                            <div class="step-num">1</div>
+                            <div class="step-info">
+                                <strong>1,000 EGP</strong>
+                                <span>في بداية الكورس</span>
+                            </div>
+                        </div>
+                        <div class="installment-step">
+                            <div class="step-num">2</div>
+                            <div class="step-info">
+                                <strong>1,000 EGP</strong>
+                                <span>بعد أول شهر</span>
+                            </div>
+                        </div>
+                        <div class="installment-step">
+                            <div class="step-num">3</div>
+                            <div class="step-info">
+                                <strong>1,000 EGP</strong>
+                                <span>قبل نهاية الكورس</span>
+                            </div>
+                        </div>
+                    </div>
+                    <ul class="plan-perks">
+                        <li>✅ كل الموديولات (10 موديولات)</li>
+                        <li>✅ ادفع على 3 مراحل</li>
+                        <li>✅ شهادة إتمام الكورس</li>
+                        <li>✅ دعم مستمر</li>
+                    </ul>
+                </div>
+
+                <button class="plan-cta-btn" id="mainBookBtn" onclick="openBookingModal()">
+                    احجز مكانك الآن →
+                </button>
+            </div>
+        </div>
+    </section>
+{% endblock %}

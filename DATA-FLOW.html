@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NetViz Pro | Advanced Network Protocol Simulator</title>
+    <style>
+        :root {
+            --bg-deep: #0a0e1a;
+            --bg-panel: #161b22;
+            --bg-accent: #1f2937;
+            --text-main: #e6edf3;
+            --text-dim: #8b949e;
+            --primary: #2ea043;
+            --secondary: #388bfd;
+            --warning: #d29922;
+            --danger: #f85149;
+            --purple: #8957e5;
+            --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--bg-deep);
+            color: var(--text-main);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* --- Header & Controls --- */
+        header {
+            padding: 1rem 2rem;
+            background: var(--bg-panel);
+            border-bottom: 1px solid var(--bg-accent);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .brand h1 {
+            font-size: 1.25rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .brand span {
+            color: var(--primary);
+        }
+
+        .toolbar {
+            display: flex;
+            gap: 8px;
+        }
+
+        button {
+            background: var(--bg-accent);
+            border: 1px solid #30363d;
+            color: var(--text-main);
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        button:hover {
+            background: #30363d;
+            border-color: var(--text-dim);
+        }
+
+        button.primary {
+            background: var(--primary);
+            border: none;
+        }
+
+        button.primary:hover {
+            opacity: 0.9;
+        }
+
+        button:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        /* --- Main Layout --- */
+        main {
+            flex: 1;
+            display: grid;
+            grid-template-columns: 280px 1fr 320px;
+            overflow: hidden;
+        }
+
+        /* --- Left Sidebar: OSI Stack --- */
+        .osi-container {
+            background: var(--bg-panel);
+            border-right: 1px solid var(--bg-accent);
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .osi-card {
+            background: var(--bg-accent);
+            padding: 10px;
+            border-radius: 6px;
+            border-left: 4px solid transparent;
+            opacity: 0.5;
+            transition: all 0.3s;
+        }
+
+        .osi-card.active {
+            opacity: 1;
+            transform: translateX(5px);
+        }
+
+        .osi-card.l7 {
+            border-left-color: var(--primary);
+        }
+
+        .osi-card.l4 {
+            border-left-color: var(--secondary);
+        }
+
+        .osi-card.l3 {
+            border-left-color: var(--purple);
+        }
+
+        .osi-card.l2 {
+            border-left-color: var(--warning);
+        }
+
+        .osi-num {
+            font-family: var(--font-mono);
+            font-size: 0.7rem;
+            color: var(--text-dim);
+        }
+
+        .osi-name {
+            font-weight: 600;
+            font-size: 0.85rem;
+            margin-top: 2px;
+        }
+
+        /* --- Center: Visualization --- */
+        .viz-area {
+            position: relative;
+            overflow: hidden;
+            background: radial-gradient(circle at center, #111827 0%, #0a0e1a 100%);
+        }
+
+        #networkCanvas {
+            width: 100%;
+            height: 100%;
+        }
+
+        .packet {
+            position: absolute;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            z-index: 100;
+            filter: drop-shadow(0 0 8px currentColor);
+        }
+
+        /* --- Right Sidebar: Logs & Data --- */
+        .data-sidebar {
+            background: var(--bg-panel);
+            border-left: 1px solid var(--bg-accent);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid var(--bg-accent);
+        }
+
+        .tab {
+            flex: 1;
+            padding: 12px;
+            text-align: center;
+            cursor: pointer;
+            font-size: 0.8rem;
+            color: var(--text-dim);
+        }
+
+        .tab.active {
+            color: var(--primary);
+            border-bottom: 2px solid var(--primary);
+            background: #1f293755;
+        }
+
+        .tab-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1rem;
+        }
+
+        .log-entry {
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            padding: 6px;
+            border-bottom: 1px solid #30363d;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        .packet-inspector {
+            background: #0d1117;
+            border-radius: 6px;
+            padding: 10px;
+            margin-bottom: 10px;
+            border: 1px solid var(--bg-accent);
+        }
+
+        .pi-header {
+            color: var(--secondary);
+            font-size: 0.75rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .pi-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.7rem;
+            margin: 2px 0;
+        }
+
+        .pi-key {
+            color: var(--text-dim);
+        }
+
+        /* --- Tooltips --- */
+        #status-bubble {
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.8);
+            padding: 8px 16px;
+            border-radius: 20px;
+            border: 1px solid var(--primary);
+            font-size: 0.85rem;
+            color: var(--primary);
+            pointer-events: none;
+            backdrop-filter: blur(4px);
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <div class="brand">
+            <h1><span>⚡</span> NetViz Pro</h1>
+        </div>
+        <div class="toolbar">
+            <button class="primary" id="btn-full" onclick="workflow('full')">Full Journey</button>
+            <button onclick="workflow('dns')">DNS</button>
+            <button onclick="workflow('tcp')">TCP</button>
+            <button onclick="workflow('http')">HTTP</button>
+            <button style="color: var(--danger)" onclick="resetSim()">Reset</button>
+        </div>
+    </header>
+
+    <main>
+        <section class="osi-container">
+            <div style="font-size: 0.75rem; color: var(--text-dim); margin-bottom: 1rem; font-weight: bold;">OSI LAYER
+                ANALYSIS</div>
+            <div class="osi-card l7" id="osi-7">
+                <div class="osi-num">Layer 7</div>
+                <div class="osi-name">Application</div>
+            </div>
+            <div class="osi-card l7" id="osi-6">
+                <div class="osi-num">Layer 6</div>
+                <div class="osi-name">Presentation</div>
+            </div>
+            <div class="osi-card l7" id="osi-5">
+                <div class="osi-num">Layer 5</div>
+                <div class="osi-name">Session</div>
+            </div>
+            <div class="osi-card l4" id="osi-4">
+                <div class="osi-num">Layer 4</div>
+                <div class="osi-name">Transport (TCP/UDP)</div>
+            </div>
+            <div class="osi-card l3" id="osi-3">
+                <div class="osi-num">Layer 3</div>
+                <div class="osi-name">Network (IP)</div>
+            </div>
+            <div class="osi-card l2" id="osi-2">
+                <div class="osi-num">Layer 2</div>
+                <div class="osi-name">Data Link (MAC)</div>
+            </div>
+            <div class="osi-card l2" id="osi-1">
+                <div class="osi-num">Layer 1</div>
+                <div class="osi-name">Physical</div>
+            </div>
+        </section>
+
+        <section class="viz-area" id="vizContainer">
+            <div id="status-bubble">System Idle - Awaiting Command</div>
+            <canvas id="networkCanvas"></canvas>
+        </section>
+
+        <section class="data-sidebar">
+            <div class="tabs">
+                <div class="tab active" onclick="switchTab('logs')">Live Logs</div>
+                <div class="tab" onclick="switchTab('frames')">Frame Inspector</div>
+            </div>
+            <div id="tab-logs" class="tab-content"></div>
+            <div id="tab-frames" class="tab-content" style="display:none"></div>
+        </section>
+    </main>
+
+    <script>
+        const CONFIG = {
+            devices: {
+                client: { name: 'Workstation', x: 0.15, y: 0.5, icon: '💻', ip: '192.168.1.10', mac: 'AA:BB:CC:DD:01' },
+                router: { name: 'Gateway', x: 0.5, y: 0.5, icon: '🌐', ip: '192.168.1.1', mac: '11:22:33:44:01' },
+                dns: { name: 'DNS Server', x: 0.5, y: 0.2, icon: '📂', ip: '8.8.8.8', mac: '11:22:33:44:02' },
+                server: { name: 'Web Server', x: 0.85, y: 0.5, icon: '🖥️', ip: '93.184.216.34', mac: 'FF:EE:DD:CC:01' }
+            },
+            colors: { dns: '#d29922', tcp: '#388bfd', http: '#2ea043', arp: '#f85149' }
+        };
+
+        const canvas = document.getElementById('networkCanvas');
+        const ctx = canvas.getContext('2d');
+        let isRunning = false;
+
+        function resize() {
+            canvas.width = canvas.offsetWidth;
+            canvas.height = canvas.offsetHeight;
+            drawStatic();
+        }
+
+        function drawStatic() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Connections
+            ctx.strokeStyle = '#30363d';
+            ctx.lineWidth = 2;
+            ctx.setLineDash([5, 5]);
+
+            const nodes = CONFIG.devices;
+            const links = [['client', 'router'], ['router', 'dns'], ['router', 'server']];
+
+            links.forEach(([a, b]) => {
+                ctx.beginPath();
+                ctx.moveTo(nodes[a].x * canvas.width, nodes[a].y * canvas.height);
+                ctx.lineTo(nodes[b].x * canvas.width, nodes[b].y * canvas.height);
+                ctx.stroke();
+            });
+            ctx.setLineDash([]);
+
+            // Draw Devices
+            Object.values(nodes).forEach(node => {
+                const px = node.x * canvas.width;
+                const py = node.y * canvas.height;
+
+                ctx.fillStyle = '#161b22';
+                ctx.beginPath();
+                ctx.arc(px, py, 30, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = '#30363d';
+                ctx.stroke();
+
+                ctx.font = '20px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText(node.icon, px, py + 7);
+
+                ctx.font = '10px monospace';
+                ctx.fillStyle = '#8b949e';
+                ctx.fillText(node.name, px, py + 45);
+                ctx.fillText(node.ip, px, py + 58);
+            });
+        }
+
+        async function movePacket(fromKey, toKey, color, label, data) {
+            const from = CONFIG.devices[fromKey];
+            const to = CONFIG.devices[toKey];
+            const p = document.createElement('div');
+            p.className = 'packet';
+            p.style.backgroundColor = color;
+            p.style.color = color;
+
+            document.getElementById('vizContainer').appendChild(p);
+
+            const startX = from.x * canvas.width;
+            const startY = from.y * canvas.height;
+            const endX = to.x * canvas.width;
+            const endY = to.y * canvas.height;
+
+            addLog(label, color);
+            inspectFrame(label, data);
+
+            return new Promise(res => {
+                p.animate([
+                    { left: startX + 'px', top: startY + 'px', opacity: 1 },
+                    { left: endX + 'px', top: endY + 'px', opacity: 1 }
+                ], { duration: 800, easing: 'ease-in-out' }).onfinish = () => {
+                    p.remove();
+                    res();
+                };
+            });
+        }
+
+        function addLog(msg, color) {
+            const log = document.getElementById('tab-logs');
+            const e = document.createElement('div');
+            e.className = 'log-entry';
+            e.style.borderLeft = `3px solid ${color}`;
+            e.innerHTML = `<span style="color:var(--text-dim)">[${new Date().toLocaleTimeString()}]</span> ${msg}`;
+            log.prepend(e);
+        }
+
+        function inspectFrame(title, data) {
+            const container = document.getElementById('tab-frames');
+            let rows = '';
+            for (let k in data) rows += `<div class="pi-row"><span class="pi-key">${k}</span><span>${data[k]}</span></div>`;
+
+            container.insertAdjacentHTML('afterbegin', `
+            <div class="packet-inspector">
+                <div class="pi-header">${title}</div>
+                ${rows}
+            </div>
+        `);
+        }
+
+        function highlightOSI(layers) {
+            document.querySelectorAll('.osi-card').forEach(c => c.classList.remove('active'));
+            layers.forEach(l => document.getElementById(`osi-${l}`).classList.add('active'));
+        }
+
+        function updateStatus(text) {
+            document.getElementById('status-bubble').innerText = text;
+        }
+
+        async function workflow(type) {
+            if (isRunning) return;
+            isRunning = true;
+            document.querySelectorAll('button').forEach(b => b.disabled = true);
+
+            if (type === 'dns' || type === 'full') {
+                updateStatus("DNS Resolution In-Progress...");
+                highlightOSI([7, 3, 2]);
+                await movePacket('client', 'router', CONFIG.colors.dns, "DNS Query: example.com", { Type: 'A', Target: '8.8.8.8' });
+                await movePacket('router', 'dns', CONFIG.colors.dns, "Relaying DNS Query", { Port: 53 });
+                await movePacket('dns', 'router', CONFIG.colors.dns, "DNS Answer: 93.184.216.34", { TTL: '300s' });
+                await movePacket('router', 'client', CONFIG.colors.dns, "Updating DNS Cache", { IP: '93.184.216.34' });
+            }
+
+            if (type === 'tcp' || type === 'full') {
+                updateStatus("Establishing TCP Three-Way Handshake...");
+                highlightOSI([4, 3]);
+                await movePacket('client', 'router', CONFIG.colors.tcp, "TCP [SYN]", { Seq: 0, Win: 64240 });
+                await movePacket('router', 'server', CONFIG.colors.tcp, "TCP [SYN] (Forwarded)", { TTL: 63 });
+                await movePacket('server', 'router', CONFIG.colors.tcp, "TCP [SYN, ACK]", { Ack: 1 });
+                await movePacket('router', 'client', CONFIG.colors.tcp, "TCP [SYN, ACK]", { Flags: 'SA' });
+                await movePacket('client', 'router', CONFIG.colors.tcp, "TCP [ACK]", { State: 'ESTABLISHED' });
+                await movePacket('router', 'server', CONFIG.colors.tcp, "TCP [ACK]", { Seq: 1 });
+            }
+
+            if (type === 'http' || type === 'full') {
+                updateStatus("Transferring Application Data (HTTP)...");
+                highlightOSI([7, 6, 5]);
+                await movePacket('client', 'router', CONFIG.colors.http, "HTTP GET /index.html", { Method: 'GET', Host: 'example.com' });
+                await movePacket('router', 'server', CONFIG.colors.http, "HTTP GET (NAT active)", { Source: '1.2.3.4' });
+                updateStatus("Server Processing...");
+                await new Promise(r => setTimeout(r, 500));
+                await movePacket('server', 'router', CONFIG.colors.http, "HTTP 200 OK", { Type: 'text/html' });
+                await movePacket('router', 'client', CONFIG.colors.http, "HTTP 200 OK (Rendered)", { Bytes: 1256 });
+            }
+
+            updateStatus("Transaction Complete.");
+            isRunning = false;
+            document.querySelectorAll('button').forEach(b => b.disabled = false);
+        }
+
+        function switchTab(id) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.style.display = 'none');
+            event.target.classList.add('active');
+            document.getElementById(`tab-${id}`).style.display = 'block';
+        }
+
+        function resetSim() {
+            location.reload();
+        }
+
+        window.addEventListener('resize', resize);
+        resize();
+    </script>
+
+</body>
+
+</html>

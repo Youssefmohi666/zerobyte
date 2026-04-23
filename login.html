@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block title %}Login - Zero Byte{% endblock %}
+
+{% block content %}
+<section class="section" style="min-height: 80vh; display: flex; align-items: center; justify-content: center;">
+    <div class="login-card" style="max-width: 400px; width: 100%;">
+        <form method="POST" action="{{ url_for('login') }}">
+            <h1>Login</h1>
+            <input class="login-card-input" type="email" id="email" name="email" required placeholder="Email">
+            <input class="login-card-input" type="password" id="password" name="password" required placeholder="Password">
+            <button class="login-card-button" type="submit">Login</button>
+            <a class="login-card-link" href="{{ url_for('register') }}">Don't have an account? Register</a>
+        </form>
+    </div>
+</section>
+{% endblock %}

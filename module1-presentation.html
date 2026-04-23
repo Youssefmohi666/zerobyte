@@ -1,0 +1,2236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Module 1: Network Fundamentals | DevCore</title>
+<meta name="description" content="Professional networking course - Module 1: Network Fundamentals covering Network Basics, IP & MAC, TCP/IP and OSI Models.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  /* ═══════════════════════════════════════════════════
+     DESIGN TOKENS & RESET
+  ═══════════════════════════════════════════════════ */
+  :root {
+    --bg-deep:      #03070f;
+    --bg-dark:      #080e1c;
+    --bg-card:      #0d1525;
+    --bg-card2:     #111d30;
+    --blue-900:     #0a1628;
+    --blue-700:     #0d2a52;
+    --blue-500:     #1a4f9f;
+    --blue-400:     #2563eb;
+    --blue-300:     #3b82f6;
+    --blue-100:     #93c5fd;
+    --cyan-400:     #22d3ee;
+    --cyan-300:     #67e8f9;
+    --purple-400:   #a855f7;
+    --green-400:    #22c55e;
+    --green-300:    #4ade80;
+    --yellow-400:   #facc15;
+    --orange-400:   #fb923c;
+    --red-400:      #f87171;
+    --text-primary: #e2e8f0;
+    --text-secondary:#94a3b8;
+    --text-muted:   #475569;
+    --border:       rgba(59,130,246,0.18);
+    --glass:        rgba(13,21,37,0.85);
+    --glow-blue:    0 0 40px rgba(37,99,235,0.35);
+    --glow-cyan:    0 0 40px rgba(34,211,238,0.25);
+    --radius-lg:    16px;
+    --radius-xl:    24px;
+    --transition:   all 0.4s cubic-bezier(0.4,0,0.2,1);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg-deep);
+    color: var(--text-primary);
+    overflow: hidden;
+    height: 100vh;
+    width: 100vw;
+    user-select: none;
+  }
+
+  /* ═══════════════════════════════════════════════════
+     PRESENTATION WRAPPER
+  ═══════════════════════════════════════════════════ */
+  #presentation {
+    width: 100vw;
+    height: 100vh;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* ═══════════════════════════════════════════════════
+     WATERMARK
+  ═══════════════════════════════════════════════════ */
+  .watermark {
+    position: fixed;
+    bottom: 18px;
+    right: 24px;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    color: rgba(59,130,246,0.22);
+    z-index: 9999;
+    pointer-events: none;
+    font-family: 'JetBrains Mono', monospace;
+    text-transform: uppercase;
+  }
+
+  /* ═══════════════════════════════════════════════════
+     SLIDE BASE
+  ═══════════════════════════════════════════════════ */
+  .slide {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 48px 64px;
+    opacity: 0;
+    transform: translateX(80px);
+    transition: opacity 0.5s ease, transform 0.5s cubic-bezier(0.4,0,0.2,1);
+    pointer-events: none;
+    background: var(--bg-deep);
+    overflow: hidden;
+  }
+  .slide.active {
+    opacity: 1;
+    transform: translateX(0);
+    pointer-events: all;
+  }
+  .slide.exit-left {
+    opacity: 0;
+    transform: translateX(-80px);
+  }
+
+  /* Background meshes */
+  .slide::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 70% 60% at 15% 20%, rgba(37,99,235,0.12) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 50% at 85% 80%, rgba(34,211,238,0.07) 0%, transparent 55%);
+    pointer-events: none;
+  }
+
+  /* Grid overlay */
+  .slide::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(59,130,246,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(59,130,246,0.04) 1px, transparent 1px);
+    background-size: 48px 48px;
+    pointer-events: none;
+  }
+
+  /* ═══════════════════════════════════════════════════
+     TYPOGRAPHY
+  ═══════════════════════════════════════════════════ */
+  .slide-title {
+    font-size: clamp(28px, 4vw, 52px);
+    font-weight: 900;
+    line-height: 1.1;
+    text-align: center;
+    background: linear-gradient(135deg, #e2e8f0 0%, var(--blue-300) 50%, var(--cyan-400) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 8px;
+    position: relative; z-index: 2;
+  }
+  .slide-subtitle {
+    font-size: clamp(14px, 1.8vw, 20px);
+    color: var(--text-secondary);
+    text-align: center;
+    margin-bottom: 32px;
+    position: relative; z-index: 2;
+  }
+  .section-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(37,99,235,0.18);
+    border: 1px solid rgba(59,130,246,0.3);
+    border-radius: 100px;
+    padding: 6px 18px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--blue-300);
+    margin-bottom: 20px;
+    position: relative; z-index: 2;
+  }
+
+  /* ═══════════════════════════════════════════════════
+     CARDS
+  ═══════════════════════════════════════════════════ */
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 20px 24px;
+    position: relative;
+    transition: var(--transition);
+  }
+  .card:hover {
+    border-color: rgba(59,130,246,0.4);
+    box-shadow: var(--glow-blue);
+  }
+  .card-grid {
+    display: grid;
+    gap: 16px;
+    width: 100%;
+    max-width: 1100px;
+    position: relative; z-index: 2;
+  }
+  .card-grid.cols-2 { grid-template-columns: repeat(2, 1fr); }
+  .card-grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
+  .card-grid.cols-4 { grid-template-columns: repeat(4, 1fr); }
+
+  .card-icon {
+    font-size: 32px;
+    margin-bottom: 10px;
+    display: block;
+  }
+  .card-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 6px;
+  }
+  .card-text {
+    font-size: 13px;
+    color: var(--text-secondary);
+    line-height: 1.6;
+  }
+
+  /* ═══════════════════════════════════════════════════
+     HIGHLIGHTED CARD (ACCENT)
+  ═══════════════════════════════════════════════════ */
+  .card.accent-blue {
+    background: linear-gradient(135deg, rgba(37,99,235,0.15), rgba(13,42,82,0.5));
+    border-color: rgba(37,99,235,0.4);
+  }
+  .card.accent-cyan {
+    background: linear-gradient(135deg, rgba(34,211,238,0.12), rgba(13,21,37,0.8));
+    border-color: rgba(34,211,238,0.3);
+  }
+  .card.accent-purple {
+    background: linear-gradient(135deg, rgba(168,85,247,0.12), rgba(13,21,37,0.8));
+    border-color: rgba(168,85,247,0.3);
+  }
+  .card.accent-green {
+    background: linear-gradient(135deg, rgba(34,197,94,0.12), rgba(13,21,37,0.8));
+    border-color: rgba(34,197,94,0.3);
+  }
+
+  /* ═══════════════════════════════════════════════════
+     BULLET LIST
+  ═══════════════════════════════════════════════════ */
+  .bullet-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    position: relative; z-index: 2;
+  }
+  .bullet-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    font-size: 15px;
+    color: var(--text-secondary);
+    line-height: 1.6;
+  }
+  .bullet-list li::before {
+    content: '▸';
+    color: var(--blue-300);
+    flex-shrink: 0;
+    margin-top: 2px;
+    font-size: 14px;
+  }
+  .bullet-list li strong { color: var(--text-primary); }
+
+  /* ═══════════════════════════════════════════════════
+     TWO-COLUMN LAYOUT
+  ═══════════════════════════════════════════════════ */
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 32px;
+    width: 100%;
+    max-width: 1100px;
+    position: relative; z-index: 2;
+  }
+  .three-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 20px;
+    width: 100%;
+    max-width: 1100px;
+    position: relative; z-index: 2;
+  }
+
+  /* ═══════════════════════════════════════════════════
+     SLIDE PROGRESS / NAV
+  ═══════════════════════════════════════════════════ */
+  #progress-bar {
+    position: fixed;
+    top: 0; left: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--blue-400), var(--cyan-400));
+    transition: width 0.4s ease;
+    z-index: 10000;
+  }
+  #slide-counter {
+    position: fixed;
+    bottom: 18px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 12px;
+    color: var(--text-muted);
+    font-family: 'JetBrains Mono', monospace;
+    z-index: 9999;
+    letter-spacing: 1px;
+  }
+  #nav-buttons {
+    position: fixed;
+    bottom: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    z-index: 9999;
+  }
+  .nav-btn {
+    background: rgba(13,21,37,0.9);
+    border: 1px solid rgba(59,130,246,0.25);
+    color: var(--text-secondary);
+    width: 38px; height: 38px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 16px;
+    display: flex; align-items: center; justify-content: center;
+    transition: var(--transition);
+    backdrop-filter: blur(8px);
+  }
+  .nav-btn:hover {
+    background: rgba(37,99,235,0.25);
+    border-color: var(--blue-400);
+    color: var(--text-primary);
+  }
+  #slide-info {
+    font-size: 12px;
+    color: var(--text-muted);
+    font-family: 'JetBrains Mono', monospace;
+    min-width: 70px;
+    text-align: center;
+  }
+
+  /* Table of contents dots */
+  #toc-dots {
+    position: fixed;
+    right: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    z-index: 9999;
+  }
+  .toc-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--text-muted);
+    cursor: pointer;
+    transition: var(--transition);
+  }
+  .toc-dot.active {
+    background: var(--blue-400);
+    box-shadow: 0 0 8px var(--blue-400);
+    transform: scale(1.5);
+  }
+  .toc-dot:hover { background: var(--blue-300); transform: scale(1.3); }
+
+  /* ═══════════════════════════════════════════════════
+     SVG DIAGRAMS
+  ═══════════════════════════════════════════════════ */
+  .diagram-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative; z-index: 2;
+  }
+
+  /* ═══════════════════════════════════════════════════
+     OSI / TCP LAYER BOXES
+  ═══════════════════════════════════════════════════ */
+  .layer-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    position: relative; z-index: 2;
+  }
+  .layer-box {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 12px 20px;
+    border-radius: 10px;
+    border-left: 4px solid;
+    transition: var(--transition);
+    cursor: default;
+  }
+  .layer-box:hover { transform: translateX(4px); }
+  .layer-box .layer-num {
+    font-size: 11px;
+    font-weight: 700;
+    font-family: 'JetBrains Mono', monospace;
+    min-width: 28px;
+    text-align: center;
+    padding: 3px 6px;
+    border-radius: 6px;
+    background: rgba(255,255,255,0.08);
+  }
+  .layer-box .layer-name {
+    font-size: 15px;
+    font-weight: 700;
+    min-width: 130px;
+  }
+  .layer-box .layer-desc {
+    font-size: 12px;
+    color: var(--text-secondary);
+    flex: 1;
+  }
+  .layer-box .layer-device {
+    font-size: 11px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.1);
+    white-space: nowrap;
+  }
+
+  /* ═══════════════════════════════════════════════════
+     ANALOGY BOX
+  ═══════════════════════════════════════════════════ */
+  .analogy-box {
+    background: linear-gradient(135deg, rgba(250,204,21,0.08), rgba(251,146,60,0.08));
+    border: 1px solid rgba(250,204,21,0.25);
+    border-radius: var(--radius-lg);
+    padding: 18px 24px;
+    position: relative; z-index: 2;
+  }
+  .analogy-box .analogy-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    color: var(--yellow-400);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .analogy-box p {
+    font-size: 14px;
+    color: var(--text-secondary);
+    line-height: 1.7;
+  }
+
+  /* ═══════════════════════════════════════════════════
+     QUIZ STYLES
+  ═══════════════════════════════════════════════════ */
+  .quiz-question {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 20px;
+    text-align: center;
+    position: relative; z-index: 2;
+  }
+  .quiz-options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+    max-width: 700px;
+    position: relative; z-index: 2;
+  }
+  .quiz-option {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 20px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    transition: var(--transition);
+    font-size: 14px;
+    color: var(--text-secondary);
+  }
+  .quiz-option:hover {
+    border-color: var(--blue-400);
+    background: rgba(37,99,235,0.12);
+    color: var(--text-primary);
+  }
+  .quiz-option.correct {
+    border-color: var(--green-400);
+    background: rgba(34,197,94,0.12);
+    color: var(--green-300);
+  }
+  .quiz-option.wrong {
+    border-color: var(--red-400);
+    background: rgba(248,113,113,0.1);
+    color: var(--red-400);
+  }
+  .quiz-option .opt-letter {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.12);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+    flex-shrink: 0;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .quiz-result {
+    margin-top: 14px;
+    font-size: 13px;
+    text-align: center;
+    font-weight: 600;
+    height: 20px;
+    position: relative; z-index: 2;
+  }
+  .quiz-nav {
+    display: flex; gap: 12px; margin-top: 16px;
+    position: relative; z-index: 2;
+  }
+  .quiz-btn {
+    background: rgba(37,99,235,0.2);
+    border: 1px solid rgba(59,130,246,0.35);
+    color: var(--blue-300);
+    padding: 10px 28px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    transition: var(--transition);
+    font-family: 'Inter', sans-serif;
+  }
+  .quiz-btn:hover {
+    background: rgba(37,99,235,0.35);
+    border-color: var(--blue-400);
+  }
+
+  /* ═══════════════════════════════════════════════════
+     RECAP SLIDE
+  ═══════════════════════════════════════════════════ */
+  .recap-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 100%;
+    max-width: 800px;
+    position: relative; z-index: 2;
+  }
+  .recap-item {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 20px;
+    font-size: 14px;
+    color: var(--text-secondary);
+  }
+  .recap-item .check {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    background: rgba(34,197,94,0.15);
+    border: 1px solid rgba(34,197,94,0.4);
+    display: flex; align-items: center; justify-content: center;
+    color: var(--green-400);
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+  .recap-item strong { color: var(--text-primary); }
+
+  /* ═══════════════════════════════════════════════════
+     TAG / CHIP
+  ═══════════════════════════════════════════════════ */
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 12px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+  }
+  .tag-blue { background: rgba(37,99,235,0.18); color: var(--blue-300); border: 1px solid rgba(59,130,246,0.3); }
+  .tag-cyan { background: rgba(34,211,238,0.15); color: var(--cyan-300); border: 1px solid rgba(34,211,238,0.3); }
+  .tag-green { background: rgba(34,197,94,0.15); color: var(--green-300); border: 1px solid rgba(34,197,94,0.3); }
+  .tag-purple { background: rgba(168,85,247,0.15); color: var(--purple-400); border: 1px solid rgba(168,85,247,0.3); }
+  .tag-orange { background: rgba(251,146,60,0.15); color: var(--orange-400); border: 1px solid rgba(251,146,60,0.3); }
+  .tag-yellow { background: rgba(250,204,21,0.15); color: var(--yellow-400); border: 1px solid rgba(250,204,21,0.3); }
+  .tag-red { background: rgba(248,113,113,0.15); color: var(--red-400); border: 1px solid rgba(248,113,113,0.3); }
+
+  /* ═══════════════════════════════════════════════════
+     COMPARISON TABLE
+  ═══════════════════════════════════════════════════ */
+  .compare-table {
+    width: 100%;
+    border-collapse: collapse;
+    position: relative; z-index: 2;
+    font-size: 13px;
+  }
+  .compare-table th {
+    background: rgba(37,99,235,0.2);
+    color: var(--blue-100);
+    padding: 12px 16px;
+    text-align: left;
+    font-weight: 700;
+    border-bottom: 2px solid rgba(59,130,246,0.3);
+  }
+  .compare-table td {
+    padding: 11px 16px;
+    color: var(--text-secondary);
+    border-bottom: 1px solid rgba(59,130,246,0.08);
+  }
+  .compare-table tr:hover td { background: rgba(37,99,235,0.06); color: var(--text-primary); }
+  .compare-table th:first-child, .compare-table td:first-child {
+    border-radius: 0;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  /* ═══════════════════════════════════════════════════
+     TITLE SLIDE
+  ═══════════════════════════════════════════════════ */
+  #slide-title .hero-module {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--blue-300);
+    margin-bottom: 16px;
+    font-family: 'JetBrains Mono', monospace;
+    position: relative; z-index: 2;
+  }
+  #slide-title .hero-title {
+    font-size: clamp(36px, 5.5vw, 72px);
+    font-weight: 900;
+    line-height: 1.05;
+    text-align: center;
+    background: linear-gradient(135deg, #ffffff 0%, var(--blue-300) 45%, var(--cyan-400) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 20px;
+    position: relative; z-index: 2;
+  }
+  #slide-title .hero-desc {
+    font-size: 16px;
+    color: var(--text-secondary);
+    max-width: 600px;
+    text-align: center;
+    line-height: 1.7;
+    margin-bottom: 36px;
+    position: relative; z-index: 2;
+  }
+  #slide-title .hero-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+    margin-bottom: 40px;
+    position: relative; z-index: 2;
+  }
+  #slide-title .hero-network-icon {
+    position: absolute;
+    inset: 0;
+    opacity: 0.04;
+    z-index: 1;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 600px;
+    pointer-events: none;
+  }
+
+  /* animated dots */
+  .dot-pulse {
+    display: inline-flex;
+    gap: 5px;
+    vertical-align: middle;
+  }
+  .dot-pulse span {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--blue-400);
+    animation: pulseDot 1.4s infinite ease-in-out;
+  }
+  .dot-pulse span:nth-child(2) { animation-delay: 0.2s; }
+  .dot-pulse span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes pulseDot {
+    0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
+    40% { transform: scale(1); opacity: 1; }
+  }
+
+  /* Float animation for cards */
+  @keyframes floatUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .slide.active .card,
+  .slide.active .layer-box,
+  .slide.active .recap-item,
+  .slide.active .quiz-option {
+    animation: floatUp 0.4s ease both;
+  }
+  .slide.active .card:nth-child(1), .slide.active .layer-box:nth-child(1), .slide.active .recap-item:nth-child(1), .slide.active .quiz-option:nth-child(1) { animation-delay: 0.05s; }
+  .slide.active .card:nth-child(2), .slide.active .layer-box:nth-child(2), .slide.active .recap-item:nth-child(2), .slide.active .quiz-option:nth-child(2) { animation-delay: 0.12s; }
+  .slide.active .card:nth-child(3), .slide.active .layer-box:nth-child(3), .slide.active .recap-item:nth-child(3), .slide.active .quiz-option:nth-child(3) { animation-delay: 0.19s; }
+  .slide.active .card:nth-child(4), .slide.active .layer-box:nth-child(4), .slide.active .recap-item:nth-child(4), .slide.active .quiz-option:nth-child(4) { animation-delay: 0.26s; }
+  .slide.active .card:nth-child(5), .slide.active .layer-box:nth-child(5), .slide.active .quiz-option:nth-child(5) { animation-delay: 0.33s; }
+  .slide.active .card:nth-child(6), .slide.active .layer-box:nth-child(6) { animation-delay: 0.40s; }
+  .slide.active .card:nth-child(7), .slide.active .layer-box:nth-child(7) { animation-delay: 0.47s; }
+
+  /* ═══════════════ TOPOLOGY SVG helpers ═══════════════ */
+  .topology-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+    width: 100%;
+    max-width: 1000px;
+    position: relative; z-index: 2;
+  }
+  .topo-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    transition: var(--transition);
+  }
+  .topo-card:hover {
+    border-color: rgba(59,130,246,0.4);
+    box-shadow: var(--glow-blue);
+  }
+  .topo-card h3 { font-size: 15px; font-weight: 700; color: var(--text-primary); }
+  .topo-card p { font-size: 12px; color: var(--text-secondary); text-align: center; line-height: 1.5; }
+
+  /* Pulse ring on title */
+  .pulse-ring {
+    position: absolute;
+    width: 320px; height: 320px;
+    border-radius: 50%;
+    border: 1px solid rgba(59,130,246,0.15);
+    animation: ringPulse 3s infinite ease-out;
+  }
+  .pulse-ring:nth-child(2) { animation-delay: 1s; width: 480px; height: 480px; }
+  .pulse-ring:nth-child(3) { animation-delay: 2s; width: 640px; height: 640px; }
+  @keyframes ringPulse {
+    0% { opacity: 0.6; transform: scale(0.9); }
+    100% { opacity: 0; transform: scale(1.1); }
+  }
+
+  /* ════ Flow arrow ════ */
+  .flow-arrow {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    position: relative; z-index: 2;
+  }
+  .flow-step {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 16px;
+    font-size: 12px;
+    color: var(--text-secondary);
+    text-align: center;
+    min-width: 100px;
+    transition: var(--transition);
+  }
+  .flow-step strong { display: block; color: var(--text-primary); font-size: 13px; margin-bottom: 3px; }
+  .flow-sep {
+    color: var(--blue-400);
+    font-size: 18px;
+    padding: 0 8px;
+  }
+
+  /* info box */
+  .info-box {
+    background: rgba(34,211,238,0.07);
+    border: 1px solid rgba(34,211,238,0.25);
+    border-radius: 12px;
+    padding: 14px 20px;
+    font-size: 13px;
+    color: var(--text-secondary);
+    line-height: 1.7;
+    position: relative; z-index: 2;
+  }
+  .info-box strong { color: var(--cyan-300); }
+
+  /* final score */
+  .score-circle {
+    width: 120px; height: 120px;
+    border-radius: 50%;
+    border: 4px solid var(--blue-400);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    background: rgba(37,99,235,0.1);
+    box-shadow: var(--glow-blue);
+    position: relative; z-index: 2;
+  }
+  .score-circle .score-num {
+    font-size: 36px;
+    font-weight: 900;
+    color: var(--blue-300);
+    font-family: 'JetBrains Mono', monospace;
+    line-height: 1;
+  }
+  .score-circle .score-label {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-weight: 600;
+    margin-top: 2px;
+  }
+
+  /* ════ SECTION HEADER SLIDE ════ */
+  .section-header-slide {
+    background: radial-gradient(ellipse 80% 80% at 50% 50%, rgba(37,99,235,0.18) 0%, transparent 70%);
+  }
+  .section-header-slide .big-number {
+    font-size: 140px;
+    font-weight: 900;
+    line-height: 1;
+    color: rgba(59,130,246,0.06);
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: 'JetBrains Mono', monospace;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  /* ════ scroll hint ════ */
+  .scroll-hint {
+    position: absolute;
+    bottom: 60px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    color: var(--text-muted);
+    font-size: 11px;
+    letter-spacing: 1px;
+    animation: bounceY 2s infinite;
+  }
+  @keyframes bounceY {
+    0%, 100% { transform: translateX(-50%) translateY(0); }
+    50% { transform: translateX(-50%) translateY(8px); }
+  }
+</style>
+</head>
+<body>
+
+<div id="progress-bar"></div>
+<div class="watermark">DevCore</div>
+
+<div id="presentation">
+
+  <!-- ════════════════════════════════════════════════════════
+       SLIDE 1 — TITLE
+  ════════════════════════════════════════════════════════ -->
+  <section class="slide active" id="slide-title">
+    <div class="pulse-ring"></div>
+    <div class="pulse-ring"></div>
+    <div class="pulse-ring"></div>
+    <div class="hero-network-icon">🌐</div>
+    <div class="hero-module">Module 01 &nbsp;·&nbsp; Networking Course</div>
+    <h1 class="hero-title">Network<br>Fundamentals</h1>
+    <p class="hero-desc">
+      Master the building blocks of modern networking — from how devices connect,
+      to how data travels across the globe.
+    </p>
+    <div class="hero-tags">
+      <span class="tag tag-blue">Network Basics</span>
+      <span class="tag tag-cyan">IP &amp; MAC Address</span>
+      <span class="tag tag-purple">TCP/IP Model</span>
+      <span class="tag tag-orange">OSI Model</span>
+      <span class="tag tag-green">Topologies</span>
+    </div>
+    <div class="scroll-hint">
+      <span>→ ARROW KEY or CLICK BELOW</span>
+      <span>▼</span>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════════════════════
+       SLIDE 2 — AGENDA
+  ════════════════════════════════════════════════════════ -->
+  <section class="slide" id="slide-agenda">
+    <div class="section-badge">📋 Course Overview</div>
+    <h2 class="slide-title">What We'll Cover Today</h2>
+    <p class="slide-subtitle">Four core sections, logically building on each other</p>
+    <div class="card-grid cols-4" style="max-width:1100px">
+      <div class="card accent-blue">
+        <span class="card-icon">🌐</span>
+        <div class="card-title">Section 1</div>
+        <div class="tag tag-blue" style="margin-bottom:8px">Network Basics</div>
+        <div class="card-text">Networks, clients/servers, LAN/WAN/MAN, topologies</div>
+      </div>
+      <div class="card accent-cyan">
+        <span class="card-icon">🔢</span>
+        <div class="card-title">Section 2</div>
+        <div class="tag tag-cyan" style="margin-bottom:8px">IP &amp; MAC</div>
+        <div class="card-text">IP address, MAC address, differences &amp; analogies</div>
+      </div>
+      <div class="card accent-purple">
+        <span class="card-icon">📡</span>
+        <div class="card-title">Section 3</div>
+        <div class="tag tag-purple" style="margin-bottom:8px">TCP/IP Model</div>
+        <div class="card-text">4 layers, data flow, protocol responsibilities</div>
+      </div>
+      <div class="card accent-green">
+        <span class="card-icon">🏗️</span>
+        <div class="card-title">Section 4</div>
+        <div class="tag tag-green" style="margin-bottom:8px">OSI Model</div>
+        <div class="card-text">All 7 layers in depth, devices, analogies</div>
+      </div>
+    </div>
+    <div class="analogy-box" style="margin-top:24px;max-width:900px">
+      <div class="analogy-label">💡 Learning Path</div>
+      <p>We start simple (What is a network?) and build up to deep technical understanding (OSI layers). Every concept is explained with a <strong>real-world analogy</strong> first, then the technical detail.</p>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════════════════════
+       SLIDE 3 — SECTION HEADER: NETWORK BASICS
+  ════════════════════════════════════════════════════════ -->
+  <section class="slide section-header-slide" id="slide-sec1">
+    <div class="big-number" style="top:50%;transform:translate(-50%,-50%)">01</div>
+    <div class="section-badge">Section 1 of 4</div>
+    <h2 class="slide-title">Network Basics</h2>
+    <p class="slide-subtitle" style="max-width:560px">Understanding what networks are, how devices are categorized, and how they connect</p>
+    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:16px;position:relative;z-index:2">
+      <span class="tag tag-blue">What is a Network?</span>
+      <span class="tag tag-cyan">Client vs Server</span>
+      <span class="tag tag-green">LAN / WAN / MAN</span>
+      <span class="tag tag-purple">Topologies</span>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════════════════════
+       SLIDE 4 — WHAT IS A NETWORK
+  ════════════════════════════════════════════════════════ -->
+  <section class="slide" id="slide-what-network">
+    <div class="section-badge">🌐 Network Basics</div>
+    <h2 class="slide-title">What is a Network?</h2>
+    <p class="slide-subtitle">Two or more devices connected to share resources &amp; communicate</p>
+    <div class="two-col" style="align-items:start">
+      <div>
+        <ul class="bullet-list">
+          <li><strong>Collection of devices</strong> (computers, phones, printers) linked together</li>
+          <li>Devices communicate using <strong>agreed-upon rules (protocols)</strong></li>
+          <li>Enables <strong>resource sharing</strong> — files, printers, internet</li>
+          <li>Can be <strong>wired</strong> (Ethernet cable) or <strong>wireless</strong> (Wi-Fi)</li>
+          <li>The internet is just a <strong>massive global network</strong> of networks</li>
+        </ul>
+        <div class="analogy-box" style="margin-top:16px">
+          <div class="analogy-label">💡 Analogy — The Phone System</div>
+          <p>Think of a network like the phone system. Each phone (device) has a number (address), and they can all call each other (communicate) using the phone company's infrastructure (network).</p>
+        </div>
+      </div>
+      <div class="diagram-container">
+        <svg width="300" height="240" viewBox="0 0 300 240">
+          <!-- Central hub/switch -->
+          <rect x="120" y="100" width="60" height="40" rx="8" fill="rgba(37,99,235,0.3)" stroke="#3b82f6" stroke-width="1.5"/>
+          <text x="150" y="124" text-anchor="middle" fill="#93c5fd" font-size="11" font-family="Inter" font-weight="700">SWITCH</text>
+          <!-- Lines to devices -->
+          <line x1="150" y1="100" x2="80" y2="40" stroke="#3b82f6" stroke-width="1.5" stroke-dasharray="4,3"/>
+          <line x1="150" y1="100" x2="220" y2="40" stroke="#3b82f6" stroke-width="1.5" stroke-dasharray="4,3"/>
+          <line x1="120" y1="120" x2="40" y2="140" stroke="#3b82f6" stroke-width="1.5" stroke-dasharray="4,3"/>
+          <line x1="180" y1="120" x2="260" y2="140" stroke="#3b82f6" stroke-width="1.5" stroke-dasharray="4,3"/>
+          <line x1="150" y1="140" x2="150" y2="200" stroke="#3b82f6" stroke-width="1.5" stroke-dasharray="4,3"/>
+          <!-- Devices -->
+          <!-- PC top left -->
+          <rect x="58" y="20" width="44" height="30" rx="5" fill="rgba(13,21,37,0.8)" stroke="#1a4f9f" stroke-width="1.5"/>
+          <rect x="72" y="50" width="16" height="5" rx="2" fill="#1a4f9f"/>
+          <text x="80" y="37" text-anchor="middle" fill="#67e8f9" font-size="11">💻</text>
+          <text x="80" y="68" text-anchor="middle" fill="#94a3b8" font-size="9" font-family="Inter">PC-01</text>
+          <!-- Server top right -->
+          <rect x="198" y="20" width="44" height="30" rx="5" fill="rgba(13,21,37,0.8)" stroke="#a855f7" stroke-width="1.5"/>
+          <text x="220" y="37" text-anchor="middle" fill="#a855f7" font-size="11">🖥️</text>
+          <text x="220" y="68" text-anchor="middle" fill="#94a3b8" font-size="9" font-family="Inter">Server</text>
+          <!-- Printer left -->
+          <rect x="18" y="125" width="44" height="30" rx="5" fill="rgba(13,21,37,0.8)" stroke="#22c55e" stroke-width="1.5"/>
+          <text x="40" y="142" text-anchor="middle" fill="#22c55e" font-size="11">🖨️</text>
+          <text x="40" y="168" text-anchor="middle" fill="#94a3b8" font-size="9" font-family="Inter">Printer</text>
+          <!-- Phone right -->
+          <rect x="238" y="125" width="44" height="30" rx="5" fill="rgba(13,21,37,0.8)" stroke="#facc15" stroke-width="1.5"/>
+          <text x="260" y="142" text-anchor="middle" fill="#facc15" font-size="11">📱</text>
+          <text x="260" y="168" text-anchor="middle" fill="#94a3b8" font-size="9" font-family="Inter">Mobile</text>
+          <!-- Router bottom -->
+          <rect x="128" y="200" width="44" height="30" rx="5" fill="rgba(13,21,37,0.8)" stroke="#fb923c" stroke-width="1.5"/>
+          <text x="150" y="217" text-anchor="middle" fill="#fb923c" font-size="11">📡</text>
+          <text x="150" y="240" text-anchor="middle" fill="#94a3b8" font-size="9" font-family="Inter">Router</text>
+          <!-- Animated data packets -->
+          <circle r="3" fill="#3b82f6" opacity="0.8">
+            <animateMotion dur="2s" repeatCount="indefinite" path="M80,40 L150,100"/>
+          </circle>
+          <circle r="3" fill="#22d3ee" opacity="0.8">
+            <animateMotion dur="2.5s" repeatCount="indefinite" begin="0.5s" path="M220,40 L150,100"/>
+          </circle>
+          <circle r="3" fill="#22c55e" opacity="0.8">
+            <animateMotion dur="3s" repeatCount="indefinite" begin="1s" path="M150,140 L150,200"/>
+          </circle>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════════════════════
+       SLIDE 5 — CLIENT vs SERVER
+  ════════════════════════════════════════════════════════ -->
+  <section class="slide" id="slide-client-server">
+    <div class="section-badge">🌐 Network Basics</div>
+    <h2 class="slide-title">Client vs Server</h2>
+    <p class="slide-subtitle">Two fundamental roles in any networked communication</p>
+    <div class="two-col" style="gap:24px;align-items:stretch">
+      <div class="card" style="border-color:rgba(59,130,246,0.4);background:linear-gradient(135deg,rgba(37,99,235,0.1),rgba(13,21,37,0.9))">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px">
+          <span style="font-size:36px">💻</span>
+          <div>
+            <div class="card-title" style="font-size:20px">Client</div>
+            <span class="tag tag-blue">Requester</span>
+          </div>
+        </div>
+        <ul class="bullet-list">
+          <li><strong>Requests</strong> services or resources</li>
+          <li>Initiates communication</li>
+          <li>Usually end-user device</li>
+          <li>Examples: <strong>Your browser, phone app, email client</strong></li>
+        </ul>
+        <div style="margin-top:14px">
+          <div style="font-size:11px;color:var(--text-muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:1px">Real-World Examples</div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px">
+            <span class="tag tag-blue">Chrome Browser</span>
+            <span class="tag tag-blue">iPhone</span>
+            <span class="tag tag-blue">Outlook App</span>
+          </div>
+        </div>
+      </div>
+      <div class="card" style="border-color:rgba(168,85,247,0.4);background:linear-gradient(135deg,rgba(168,85,247,0.1),rgba(13,21,37,0.9))">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px">
+          <span style="font-size:36px">🖥️</span>
+          <div>
+            <div class="card-title" style="font-size:20px">Server</div>
+            <span class="tag tag-purple">Provider</span>
+          </div>
+        </div>
+        <ul class="bullet-list">
+          <li><strong>Provides</strong> services or resources</li>
+          <li>Waits for and responds to requests</li>
+          <li>Usually powerful, always-on machine</li>
+          <li>Examples: <strong>Web server, database server, file server</strong></li>
+        </ul>
+        <div style="margin-top:14px">
+          <div style="font-size:11px;color:var(--text-muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:1px">Real-World Examples</div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px">
+            <span class="tag tag-purple">Google Web Server</span>
+            <span class="tag tag-purple">Netflix CDN</span>
+            <span class="tag tag-purple">GitHub</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="analogy-box" style="margin-top:16px;max-width:900px">
+      <div class="analogy-label">💡 Analogy — Restaurant</div>
+      <p>You (client) sit at a table and <strong>request</strong> food from the waiter. The kitchen (server) <strong>prepares and provides</strong> what you ordered. One order → one response. Same cycle, every time.</p>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════════════════════
+       SLIDE 6 — TYPES OF NETWORKS
+  ════════════════════════════════════════════════════════ -->
+  <section class="slide" id="slide-network-types">
+    <div class="section-badge">🌐 Network Basics</div>
+    <h2 class="slide-title">Types of Networks</h2>
+    <p class="slide-subtitle">Networks are classified by their geographic scale</p>
+    <div class="three-col">
+      <div class="card accent-blue" style="text-align:center">
+        <div style="font-size:48px;margin-bottom:8px">🏠</div>
+        <div class="card-title" style="font-size:18px">LAN</div>
+        <div style="font-size:12px;color:var(--text-muted);margin-bottom:10px">Local Area Network</div>
+        <ul class="bullet-list" style="text-align:left">
+          <li>Small geographic area</li>
+          <li><strong>Home, office, school</strong></li>
+          <li>High speed (1–10 Gbps)</li>
+          <li>Low cost &amp; latency</li>
+        </ul>
+        <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border)">
+          <div style="font-size:11px;color:var(--text-muted)">Range</div>
+          <div style="font-size:15px;color:var(--blue-300);font-weight:700">Up to ~1 km</div>
+        </div>
+      </div>
+      <div class="card accent-purple" style="text-align:center">
+        <div style="font-size:48px;margin-bottom:8px">🏙️</div>
+        <div class="card-title" style="font-size:18px">MAN</div>
+        <div style="font-size:12px;color:var(--text-muted);margin-bottom:10px">Metropolitan Area Network</div>
+        <ul class="bullet-list" style="text-align:left">
+          <li>City-wide coverage</li>
+          <li><strong>Campus, city network</strong></li>
+          <li>Medium speed &amp; cost</li>
+          <li>Often fiber-based</li>
+        </ul>
+        <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border)">
+          <div style="font-size:11px;color:var(--text-muted)">Range</div>
+          <div style="font-size:15px;color:var(--purple-400);font-weight:700">5 – 50 km</div>
+        </div>
+      </div>
+      <div class="card accent-cyan" style="text-align:center">
+        <div style="font-size:48px;margin-bottom:8px">🌍</div>
+        <div class="card-title" style="font-size:18px">WAN</div>
+        <div style="font-size:12px;color:var(--text-muted);margin-bottom:10px">Wide Area Network</div>
+        <ul class="bullet-list" style="text-align:left">
+          <li>Global coverage</li>
+          <li><strong>The Internet, satellite links</strong></li>
+          <li>Lower speed, higher latency</li>
+          <li>Expensive infrastructure</li>
+        </ul>
+        <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border)">
+          <div style="font-size:11px;color:var(--text-muted)">Range</div>
+          <div style="font-size:15px;color:var(--cyan-300);font-weight:700">Unlimited</div>
+        </div>
+      </div>
+    </div>
+    <div class="analogy-box" style="margin-top:16px;max-width:900px">
+      <div class="analogy-label">💡 Analogy — Roads</div>
+      <p><strong>LAN = your street</strong> (fast, local, just your neighborhood) · <strong>MAN = city highway</strong> (connects different neighborhoods) · <strong>WAN = national motorways &amp; international flights</strong> (everything connected globally)</p>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════════════════════
+       SLIDE 7 — TOPOLOGIES
+  ════════════════════════════════════════════════════════ -->
+  <section class="slide" id="slide-topologies">
+    <div class="section-badge">🌐 Network Basics</div>
+    <h2 class="slide-title">Network Topologies</h2>
+    <p class="slide-subtitle">The physical or logical arrangement of network devices</p>
+    <div class="topology-grid">
+      <!-- Star -->
+      <div class="topo-card">
+        <svg width="130" height="100" viewBox="0 0 130 100">
+          <circle cx="65" cy="50" r="12" fill="rgba(37,99,235,0.3)" stroke="#3b82f6" stroke-width="1.5"/>
+          <text x="65" y="54" text-anchor="middle" fill="#93c5fd" font-size="9" font-weight="700">HUB</text>
+          <line x1="65" y1="38" x2="65" y2="10" stroke="#3b82f6" stroke-width="1.2"/>
+          <line x1="65" y1="62" x2="65" y2="90" stroke="#3b82f6" stroke-width="1.2"/>
+          <line x1="53" y1="50" x2="18" y2="50" stroke="#3b82f6" stroke-width="1.2"/>
+          <line x1="77" y1="50" x2="112" y2="50" stroke="#3b82f6" stroke-width="1.2"/>
+          <line x1="57" y1="42" x2="30" y2="20" stroke="#3b82f6" stroke-width="1.2"/>
+          <line x1="73" y1="42" x2="100" y2="20" stroke="#3b82f6" stroke-width="1.2"/>
+          <circle cx="65" cy="8" r="5" fill="#22d3ee" stroke="#06b6d4" stroke-width="1"/>
+          <circle cx="65" cy="92" r="5" fill="#22d3ee" stroke="#06b6d4" stroke-width="1"/>
+          <circle cx="16" cy="50" r="5" fill="#22d3ee" stroke="#06b6d4" stroke-width="1"/>
+          <circle cx="114" cy="50" r="5" fill="#22d3ee" stroke="#06b6d4" stroke-width="1"/>
+          <circle cx="28" cy="18" r="5" fill="#22d3ee" stroke="#06b6d4" stroke-width="1"/>
+          <circle cx="102" cy="18" r="5" fill="#22d3ee" stroke="#06b6d4" stroke-width="1"/>
+        </svg>
+        <h3>⭐ Star</h3>
+        <p>All devices connect to a <strong>central hub/switch</strong>. Most common in modern LANs. Easy to manage — one failure doesn't crash the network.</p>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center">
+          <span class="tag tag-green">✓ Easy to add devices</span>
+          <span class="tag tag-red">✗ Hub is single point of failure</span>
+        </div>
+      </div>
+      <!-- Bus -->
+      <div class="topo-card">
+        <svg width="130" height="100" viewBox="0 0 130 100">
+          <line x1="10" y1="50" x2="120" y2="50" stroke="#a855f7" stroke-width="2.5"/>
+          <line x1="10" y1="48" x2="10" y2="52" stroke="#a855f7" stroke-width="2"/>
+          <line x1="120" y1="48" x2="120" y2="52" stroke="#a855f7" stroke-width="2"/>
+          <text x="7" y="64" fill="#7c3aed" font-size="8">T</text>
+          <text x="116" y="64" fill="#7c3aed" font-size="8">T</text>
+          <line x1="35" y1="50" x2="35" y2="20" stroke="#a855f7" stroke-width="1"/>
+          <line x1="65" y1="50" x2="65" y2="20" stroke="#a855f7" stroke-width="1"/>
+          <line x1="95" y1="50" x2="95" y2="80" stroke="#a855f7" stroke-width="1"/>
+          <circle cx="35" cy="18" r="5" fill="#a855f7" stroke="#7c3aed" stroke-width="1"/>
+          <circle cx="65" cy="18" r="5" fill="#a855f7" stroke="#7c3aed" stroke-width="1"/>
+          <circle cx="95" cy="82" r="5" fill="#a855f7" stroke="#7c3aed" stroke-width="1"/>
+        </svg>
+        <h3>🚌 Bus</h3>
+        <p>All devices share a <strong>single backbone cable</strong>. Old (coaxial era). Simple but if the cable breaks, entire network fails.</p>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center">
+          <span class="tag tag-green">✓ Simple &amp; cheap</span>
+          <span class="tag tag-red">✗ One break = all offline</span>
+        </div>
+      </div>
+      <!-- Ring -->
+      <div class="topo-card">
+        <svg width="130" height="100" viewBox="0 0 130 100">
+          <circle cx="65" cy="50" r="32" fill="none" stroke="#22c55e" stroke-width="1.5"/>
+          <circle cx="65" cy="18" r="5" fill="#22c55e" stroke="#16a34a" stroke-width="1"/>
+          <circle cx="65" cy="82" r="5" fill="#22c55e" stroke="#16a34a" stroke-width="1"/>
+          <circle cx="33" cy="50" r="5" fill="#22c55e" stroke="#16a34a" stroke-width="1"/>
+          <circle cx="97" cy="50" r="5" fill="#22c55e" stroke="#16a34a" stroke-width="1"/>
+          <!-- arrows showing direction -->
+          <path d="M 78 25 A 32 32 0 0 1 97 50" fill="none" stroke="#4ade80" stroke-width="1" marker-end="url(#arrowGreen)"/>
+          <defs>
+            <marker id="arrowGreen" markerWidth="4" markerHeight="4" refX="2" refY="2" orient="auto">
+              <path d="M0,0 L4,2 L0,4Z" fill="#4ade80"/>
+            </marker>
+          </defs>
+        </svg>
+        <h3>🔄 Ring</h3>
+        <p>Each device connects to <strong>exactly two others</strong>, forming a circle. Data travels in one direction. Token Ring was popular in the 80s.</p>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center">
+          <span class="tag tag-green">✓ Orderly data flow</span>
+          <span class="tag tag-red">✗ One failure breaks ring</span>
+        </div>
+      </div>
+      <!-- Mesh -->
+      <div class="topo-card">
+        <svg width="130" height="100" viewBox="0 0 130 100">
+          <line x1="25" y1="20" x2="105" y2="20" stroke="#facc15" stroke-width="1"/>
+          <line x1="25" y1="20" x2="15" y2="80" stroke="#facc15" stroke-width="1"/>
+          <line x1="25" y1="20" x2="65" y2="85" stroke="#facc15" stroke-width="1"/>
+          <line x1="25" y1="20" x2="115" y2="80" stroke="#facc15" stroke-width="1"/>
+          <line x1="105" y1="20" x2="15" y2="80" stroke="#facc15" stroke-width="1"/>
+          <line x1="105" y1="20" x2="65" y2="85" stroke="#facc15" stroke-width="1"/>
+          <line x1="105" y1="20" x2="115" y2="80" stroke="#facc15" stroke-width="1"/>
+          <line x1="15" y1="80" x2="65" y2="85" stroke="#facc15" stroke-width="1"/>
+          <line x1="15" y1="80" x2="115" y2="80" stroke="#facc15" stroke-width="1"/>
+          <line x1="65" y1="85" x2="115" y2="80" stroke="#facc15" stroke-width="1"/>
+          <circle cx="25" cy="20" r="6" fill="#facc15" stroke="#ca8a04" stroke-width="1"/>
+          <circle cx="105" cy="20" r="6" fill="#facc15" stroke="#ca8a04" stroke-width="1"/>
+          <circle cx="15" cy="80" r="6" fill="#facc15" stroke="#ca8a04" stroke-width="1"/>
+          <circle cx="65" cy="85" r="6" fill="#facc15" stroke="#ca8a04" stroke-width="1"/>
+          <circle cx="115" cy="80" r="6" fill="#facc15" stroke="#ca8a04" stroke-width="1"/>
+        </svg>
+        <h3>🕸️ Mesh</h3>
+        <p>Every device connects to <strong>every other device</strong>. Extremely resilient. Used in military networks &amp; the internet backbone.</p>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center">
+          <span class="tag tag-green">✓ Highly reliable</span>
+          <span class="tag tag-red">✗ Very expensive</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════════════════════
+       SLIDE 8 — RECAP SECTION 1
+  ════════════════════════════════════════════════════════ -->
+  <section class="slide" id="slide-recap1">
+    <div class="section-badge">✅ Quick Recap</div>
+    <h2 class="slide-title">Section 1 Recap</h2>
+    <p class="slide-subtitle">Network Basics — What we just learned</p>
+    <div class="recap-list">
+      <div class="recap-item"><div class="check">✓</div><div><strong>Network</strong> = two or more devices connected to share resources &amp; communicate</div></div>
+      <div class="recap-item"><div class="check">✓</div><div><strong>Client</strong> requests; <strong>Server</strong> provides (like customer &amp; kitchen in a restaurant)</div></div>
+      <div class="recap-item"><div class="check">✓</div><div><strong>LAN</strong> = local (home/office) · <strong>MAN</strong> = city-wide · <strong>WAN</strong> = global (internet)</div></div>
+      <div class="recap-item"><div class="check">✓</div><div><strong>Star</strong> topology (most common) · <strong>Bus</strong> (legacy) · <strong>Ring</strong> (ordered) · <strong>Mesh</strong> (resilient)</div></div>
+      <div class="recap-item"><div class="check">✓</div><div>Topology affects <strong>scalability</strong>, <strong>fault tolerance</strong>, and <strong>cost</strong></div></div>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════════════════════
+       SLIDE 9 — SECTION HEADER: IP & MAC
+  ════════════════════════════════════════════════════════ -->
+  <section class="slide section-header-slide" id="slide-sec2">
+    <div class="big-number" style="top:50%;transform:translate(-50%,-50%)">02</div>
+    <div class="section-badge">Section 2 of 4</div>
+    <h2 class="slide-title">IP &amp; MAC Address</h2>
+    <p class="slide-subtitle" style="max-width:560px">How devices are uniquely identified on a network — two layers, two purposes</p>
+    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:16px;position:relative;z-index:2">
+      <span class="tag tag-blue">IPv4 Basics</span>
+      <span class="tag tag-cyan">MAC Address</span>
+      <span class="tag tag-green">IP vs MAC</span>
+      <span class="tag tag-yellow">Real-life Analogy</span>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════════════════════
+       SLIDE 10 — IP ADDRESS
+  ════════════════════════════════════════════════════════ -->
+  <section class="slide" id="slide-ip">
+    <div class="section-badge">🔢 IP &amp; MAC Address</div>
+    <h2 class="slide-title">IP Address — The Logical Address</h2>
+    <p class="slide-subtitle">A software-assigned address that identifies a device on a network</p>
+    <div class="two-col" style="align-items:start">
+      <div>
+        <ul class="bullet-list">
+          <li><strong>IP = Internet Protocol</strong> address</li>
+          <li>Assigned by <strong>DHCP server or manually</strong></li>
+          <li>Can change (dynamic) or stay fixed (static)</li>
+          <li><strong>IPv4</strong>: 32-bit number, written as 4 octets</li>
+          <li>Example: <code style="font-family:'JetBrains Mono',monospace;color:#67e8f9;background:rgba(34,211,238,0.1);padding:2px 6px;border-radius:4px">192.168.1.100</code></li>
+          <li>Range per octet: <strong>0–255</strong></li>
+          <li>Total addresses: <strong>~4.29 billion</strong> (now exhausted → IPv6)</li>
+        </ul>
+      </div>
+      <div>
+        <div class="card" style="margin-bottom:14px">
+          <div class="card-title" style="margin-bottom:12px;">🔍 IPv4 Address Breakdown</div>
+          <div style="font-family:'JetBrains Mono',monospace;font-size:22px;text-align:center;color:#67e8f9;letter-spacing:2px;margin-bottom:12px">
+            <span style="color:#3b82f6">192</span>.<span style="color:#22d3ee">168</span>.<span style="color:#a855f7">1</span>.<span style="color:#facc15">100</span>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:4px;text-align:center">
+            <div style="background:rgba(59,130,246,0.15);border-radius:6px;padding:6px;font-size:11px;color:#3b82f6">Network<br>Part</div>
+            <div style="background:rgba(34,211,238,0.15);border-radius:6px;padding:6px;font-size:11px;color:#22d3ee">Network<br>Part</div>
+            <div style="background:rgba(168,85,247,0.15);border-radius:6px;padding:6px;font-size:11px;color:#a855f7">Subnet<br>Part</div>
+            <div style="background:rgba(250,204,21,0.15);border-radius:6px;padding:6px;font-size:11px;color:#facc15">Host<br>Part</div>
+          </div>
+        </div>
+        <div class="card accent-blue">
+          <div class="card-title" style="margin-bottom:8px">Special IP Ranges</div>
+          <ul class="bullet-list">
+            <li><code style="font-family:'JetBrains Mono';color:#67e8f9">10.x.x.x</code> — Private (Class A)</li>
+            <li><code style="font-family:'JetBrains Mono';color:#67e8f9">172.16–31.x.x</code> — Private (Class B)</li>
+            <li><code style="font-family:'JetBrains Mono';color:#67e8f9">192.168.x.x</code> — Private (Class C)</li>
+            <li><code style="font-family:'JetBrains Mono';color:#67e8f9">127.0.0.1</code> — Loopback (yourself)</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════════════════════
+       SLIDE 11 — MAC ADDRESS
+  ════════════════════════════════════════════════════════ -->
+  <section class="slide" id="slide-mac">
+    <div class="section-badge">🔢 IP &amp; MAC Address</div>
+    <h2 class="slide-title">MAC Address — The Physical Address</h2>
+    <p class="slide-subtitle">A hardware-burned-in address unique to every network interface card</p>
+    <div class="two-col" style="align-items:start">
+      <div>
+        <ul class="bullet-list">
+          <li><strong>MAC = Media Access Control</strong> address</li>
+          <li>Burned into the <strong>NIC (hardware)</strong> by manufacturer</li>
+          <li><strong>Never changes</strong> (permanent, hardware level)</li>
+          <li>48-bit address, written as 6 pairs of hex</li>
+          <li>Example: <code style="font-family:'JetBrains Mono';color:#4ade80;background:rgba(34,197,94,0.1);padding:2px 6px;border-radius:4px">A1:B2:C3:D4:E5:F6</code></li>
+          <li>First 3 bytes = <strong>OUI (Manufacturer ID)</strong></li>
+          <li>Last 3 bytes = <strong>Device Serial Number</strong></li>
+        </ul>
+        <div class="analogy-box" style="margin-top:14px">
+          <div class="analogy-label">💡 Analogy — Your Name at Birth</div>
+          <p>Your MAC address is like your <strong>birth name</strong> — given at creation, permanent. Your IP address is like your <strong>home address</strong> — changes when you move.</p>
+        </div>
+      </div>
+      <div>
+        <div class="card" style="margin-bottom:14px">
+          <div class="card-title" style="margin-bottom:12px">🔍 MAC Address Structure</div>
+          <div style="font-family:'JetBrains Mono';font-size:20px;text-align:center;margin-bottom:12px;letter-spacing:2px">
+            <span style="color:#3b82f6">A1:B2:C3</span>:<span style="color:#22c55e">D4:E5:F6</span>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:center">
+            <div style="background:rgba(59,130,246,0.15);border-radius:8px;padding:10px;font-size:12px">
+              <div style="color:#3b82f6;font-weight:700;margin-bottom:3px">OUI</div>
+              <div style="color:var(--text-muted)">Manufacturer ID</div>
+              <div style="font-size:10px;color:var(--text-muted);margin-top:4px">(e.g. Intel, Apple, Cisco)</div>
+            </div>
+            <div style="background:rgba(34,197,94,0.15);border-radius:8px;padding:10px;font-size:12px">
+              <div style="color:#22c55e;font-weight:700;margin-bottom:3px">Device ID</div>
+              <div style="color:var(--text-muted)">Serial Number</div>
+              <div style="font-size:10px;color:var(--text-muted);margin-top:4px">(unique per device)</div>
+            </div>
+          </div>
+        </div>
+        <div class="card accent-green">
+          <div class="card-title" style="margin-bottom:8px">Where MAC is Used</div>
+          <ul class="bullet-list">
+            <li>Communication within a <strong>local network (LAN)</strong></li>
+            <li><strong>ARP</strong> resolves IP → MAC</li>
+            <li>Switches use MAC tables to forward frames</li>
+            <li>Does NOT cross routers (only IP does)</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════════════════════
+       SLIDE 12 — IP vs MAC COMPARISON
+  ════════════════════════════════════════════════════════ -->
+  <section class="slide" id="slide-ip-vs-mac">
+    <div class="section-badge">🔢 IP &amp; MAC Address</div>
+    <h2 class="slide-title">IP Address vs MAC Address</h2>
+    <p class="slide-subtitle">Two different addresses, two different purposes</p>
+    <table class="compare-table" style="max-width:900px;margin:0 auto;position:relative;z-index:2">
+      <thead>
+        <tr>
+          <th>Feature</th>
+          <th>🌐 IP Address</th>
+          <th>🔌 MAC Address</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Full Name</td><td>Internet Protocol Address</td><td>Media Access Control Address</td></tr>
+        <tr><td>Type</td><td>Logical (Software)</td><td>Physical (Hardware)</td></tr>
+        <tr><td>Length</td><td>32 bits (IPv4)</td><td>48 bits</td></tr>
+        <tr><td>Format</td><td>192.168.1.100</td><td>A1:B2:C3:D4:E5:F6</td></tr>
+        <tr><td>Assigned by</td><td>DHCP or manually</td><td>Manufacturer (burned-in)</td></tr>
+        <tr><td>Changes?</td><td>Yes (DHCP reassigns)</td><td>No (permanent)</td></tr>
+        <tr><td>Works at</td><td>Network Layer (L3)</td><td>Data Link Layer (L2)</td></tr>
+        <tr><td>Scope</td><td>Global (routable)</td><td>Local (doesn't cross routers)</td></tr>
+        <tr><td>Analogy</td><td>Your home address</td><td>Your fingerprint / birth name</td></tr>
+      </tbody>
+    </table>
+    <div class="analogy-box" style="margin-top:16px;max-width:900px">
+      <div class="analogy-label">💡 Together they work like this</div>
+      <p>When you send data, the IP address routes it across the internet to the right <strong>building</strong>. The MAC address delivers it to the right <strong>apartment door</strong> inside that building.</p>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════════════════════
+       SLIDE 13 — RECAP SECTION 2
+  ════════════════════════════════════════════════════════ -->
+  <section class="slide" id="slide-recap2">
+    <div class="section-badge">✅ Quick Recap</div>
+    <h2 class="slide-title">Section 2 Recap</h2>
+    <p class="slide-subtitle">IP &amp; MAC Address — What we just learned</p>
+    <div class="recap-list">
+      <div class="recap-item"><div class="check">✓</div><div><strong>IP Address</strong> = logical, software-assigned, can change, routes globally</div></div>
+      <div class="recap-item"><div class="check">✓</div><div><strong>MAC Address</strong> = physical, hardware-burned, permanent, works locally</div></div>
+      <div class="recap-item"><div class="check">✓</div><div>IPv4 = 32-bit, 4 octets (0–255), like <code style="font-family:'JetBrains Mono';color:#67e8f9">192.168.1.100</code></div></div>
+      <div class="recap-item"><div class="check">✓</div><div>MAC = 48-bit hex, OUI (manufacturer) + Device ID</div></div>
+      <div class="recap-item"><div class="check">✓</div><div>IP = Home address (global) · MAC = Fingerprint (local delivery)</div></div>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════════════════════
+       SLIDE 14 — SECTION HEADER: TCP/IP
+  ════════════════════════════════════════════════════════ -->
+  <section class="slide section-header-slide" id="slide-sec3">
+    <div class="big-number" style="top:50%;transform:translate(-50%,-50%)">03</div>
+    <div class="section-badge">Section 3 of 4</div>
+    <h2 class="slide-title">TCP/IP Model</h2>
+    <p class="slide-subtitle" style="max-width:560px">The practical 4-layer model that powers the modern internet</p>
+    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:16px;position:relative;z-index:2">
+      <span class="tag tag-blue">4 Layers</span>
+      <span class="tag tag-cyan">Data Flow</span>
+      <span class="tag tag-green">Protocols</span>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════════════════════
+       SLIDE 15 — TCP/IP MODEL
+  ════════════════════════════════════════════════════════ -->
+  <section class="slide" id="slide-tcpip">
+    <div class="section-badge">📡 TCP/IP Model</div>
+    <h2 class="slide-title">The TCP/IP Model</h2>
+    <p class="slide-subtitle">4 layers that describe how data flows across the internet</p>
+    <div class="two-col" style="align-items:center;gap:32px">
+      <div class="layer-stack" style="width:100%">
+        <div class="layer-box" style="background:rgba(168,85,247,0.12);border-left-color:#a855f7">
+          <div class="layer-num" style="color:#a855f7">L4</div>
+          <div class="layer-name" style="color:#a855f7">Application</div>
+          <div class="layer-desc">HTTP, FTP, DNS, SMTP, SSH — user-facing protocols</div>
+          <div class="layer-device">Browser / Apps</div>
+        </div>
+        <div class="layer-box" style="background:rgba(34,211,238,0.1);border-left-color:#22d3ee">
+          <div class="layer-num" style="color:#22d3ee">L3</div>
+          <div class="layer-name" style="color:#22d3ee">Transport</div>
+          <div class="layer-desc">TCP (reliable) / UDP (fast) — port-based delivery, error handling</div>
+          <div class="layer-device">TCP / UDP</div>
+        </div>
+        <div class="layer-box" style="background:rgba(37,99,235,0.12);border-left-color:#3b82f6">
+          <div class="layer-num" style="color:#3b82f6">L2</div>
+          <div class="layer-name" style="color:#3b82f6">Internet</div>
+          <div class="layer-desc">IP addressing, routing between networks — logical delivery</div>
+          <div class="layer-device">Router / IP</div>
+        </div>
+        <div class="layer-box" style="background:rgba(34,197,94,0.1);border-left-color:#22c55e">
+          <div class="layer-num" style="color:#22c55e">L1</div>
+          <div class="layer-name" style="color:#22c55e">Network Access</div>
+          <div class="layer-desc">Physical transmission — Ethernet, Wi-Fi, MAC addressing, cables</div>
+          <div class="layer-device">Switch / NIC</div>
+        </div>
+      </div>
+      <div>
+        <div class="card" style="margin-bottom:14px">
+          <div class="card-title" style="margin-bottom:10px">🌐 Real-World Flow: Visiting a Website</div>
+          <div class="flow-arrow" style="flex-direction:column;gap:4px">
+            <div class="flow-step"><strong>1. Application (L4)</strong> Chrome makes HTTP request to google.com</div>
+            <div class="flow-sep" style="transform:rotate(90deg);align-self:center">→</div>
+            <div class="flow-step"><strong>2. Transport (L3)</strong> TCP breaks data into segments, assigns port 443</div>
+            <div class="flow-sep" style="transform:rotate(90deg);align-self:center">→</div>
+            <div class="flow-step"><strong>3. Internet (L2)</strong> IP adds source/dest IP, routes across internet</div>
+            <div class="flow-sep" style="transform:rotate(90deg);align-self:center">→</div>
+            <div class="flow-step"><strong>4. Network Access (L1)</strong> Ethernet frames sent over cable/Wi-Fi to router</div>
+          </div>
+        </div>
+        <div class="analogy-box">
+          <div class="analogy-label">💡 Analogy — Postal System</div>
+          <p><strong>L4 App</strong>: You write a letter · <strong>L3 Transport</strong>: Envelope &amp; stamps · <strong>L2 Internet</strong>: Post office routing · <strong>L1 Physical</strong>: The delivery truck &amp; roads</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════════════════════
+       SLIDE 16 — TCP vs UDP
+  ════════════════════════════════════════════════════════ -->
+  <section class="slide" id="slide-tcp-udp">
+    <div class="section-badge">📡 TCP/IP Model</div>
+    <h2 class="slide-title">TCP vs UDP</h2>
+    <p class="slide-subtitle">Two transport protocols — choose reliability OR speed</p>
+    <div class="two-col" style="align-items:stretch;gap:24px">
+      <div class="card" style="border-color:rgba(59,130,246,0.4);background:linear-gradient(135deg,rgba(37,99,235,0.1),rgba(13,21,37,0.9))">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px">
+          <span style="font-size:32px">📦</span>
+          <div>
+            <div class="card-title" style="font-size:18px">TCP</div>
+            <div style="font-size:12px;color:var(--text-muted)">Transmission Control Protocol</div>
+            <span class="tag tag-blue">Reliable</span>
+          </div>
+        </div>
+        <ul class="bullet-list">
+          <li><strong>Connection-oriented</strong> (3-way handshake)</li>
+          <li>Guarantees <strong>all data arrives</strong></li>
+          <li>Sends acknowledgment (ACK) for each packet</li>
+          <li>Slower due to overhead</li>
+          <li>Use case: <strong>HTTP, Email, File downloads</strong></li>
+        </ul>
+        <div class="info-box" style="margin-top:12px;background:rgba(37,99,235,0.08);border-color:rgba(59,130,246,0.2)">
+          <strong>3-Way Handshake:</strong> SYN → SYN-ACK → ACK<br>
+          "Hello, are you there?" → "Yes!" → "Great, let's talk!"
+        </div>
+      </div>
+      <div class="card" style="border-color:rgba(250,204,21,0.35);background:linear-gradient(135deg,rgba(250,204,21,0.08),rgba(13,21,37,0.9))">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px">
+          <span style="font-size:32px">⚡</span>
+          <div>
+            <div class="card-title" style="font-size:18px">UDP</div>
+            <div style="font-size:12px;color:var(--text-muted)">User Datagram Protocol</div>
+            <span class="tag tag-yellow">Fast</span>
+          </div>
+        </div>
+        <ul class="bullet-list">
+          <li><strong>Connectionless</strong> (no handshake)</li>
+          <li><strong>No guarantee</strong> data arrives</li>
+          <li>No acknowledgments — fire and forget</li>
+          <li>Much faster, lower overhead</li>
+          <li>Use case: <strong>Video streaming, Gaming, DNS, VoIP</strong></li>
+        </ul>
+        <div class="analogy-box" style="margin-top:12px">
+          <div class="analogy-label">💡 Analogy</div>
+          <p>TCP = registered mail (signed receipt) · UDP = dropping a flyer in everyone's mailbox (fast, no confirmation)</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════════════════════
+       SLIDE 17 — RECAP SECTION 3
+  ════════════════════════════════════════════════════════ -->
+  <section class="slide" id="slide-recap3">
+    <div class="section-badge">✅ Quick Recap</div>
+    <h2 class="slide-title">Section 3 Recap</h2>
+    <p class="slide-subtitle">TCP/IP Model — What we just learned</p>
+    <div class="recap-list">
+      <div class="recap-item"><div class="check">✓</div><div><strong>TCP/IP</strong> has 4 layers: Application → Transport → Internet → Network Access</div></div>
+      <div class="recap-item"><div class="check">✓</div><div>Data flows <strong>down</strong> the stack at the sender and <strong>up</strong> at the receiver</div></div>
+      <div class="recap-item"><div class="check">✓</div><div><strong>TCP</strong> = reliable, ordered, handshake — used for web, email</div></div>
+      <div class="recap-item"><div class="check">✓</div><div><strong>UDP</strong> = fast, connectionless — used for streaming, gaming</div></div>
+      <div class="recap-item"><div class="check">✓</div><div>Each layer adds a <strong>header</strong> (encapsulation) on the way down, removed on the way up</div></div>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════════════════════
+       SLIDE 18 — SECTION HEADER: OSI MODEL
+  ════════════════════════════════════════════════════════ -->
+  <section class="slide section-header-slide" id="slide-sec4">
+    <div class="big-number" style="top:50%;transform:translate(-50%,-50%)">04</div>
+    <div class="section-badge">Section 4 of 4</div>
+    <h2 class="slide-title">OSI Model — Deep Dive</h2>
+    <p class="slide-subtitle" style="max-width:560px">The 7-layer reference model for understanding all network communication</p>
+    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:16px;position:relative;z-index:2">
+      <span class="tag tag-purple">All 7 Layers</span>
+      <span class="tag tag-blue">Devices at Each Layer</span>
+      <span class="tag tag-cyan">Analogies</span>
+      <span class="tag tag-green">vs TCP/IP</span>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════════════════════
+       SLIDE 19 — OSI MODEL OVERVIEW
+  ════════════════════════════════════════════════════════ -->
+  <section class="slide" id="slide-osi-overview">
+    <div class="section-badge">🏗️ OSI Model</div>
+    <h2 class="slide-title">The OSI Model — 7 Layers</h2>
+    <p class="slide-subtitle">Open Systems Interconnection — universal language for networks</p>
+    <div class="two-col" style="align-items:center;gap:32px">
+      <div class="layer-stack" style="width:100%">
+        <div class="layer-box" style="background:rgba(168,85,247,0.15);border-left-color:#a855f7">
+          <div class="layer-num" style="color:#a855f7">7</div>
+          <div class="layer-name" style="color:#a855f7">Application</div>
+          <div class="layer-desc">User interfaces &amp; apps (HTTP, FTP, DNS, SMTP)</div>
+          <div class="layer-device">Browser, Apps</div>
+        </div>
+        <div class="layer-box" style="background:rgba(251,146,60,0.12);border-left-color:#fb923c">
+          <div class="layer-num" style="color:#fb923c">6</div>
+          <div class="layer-name" style="color:#fb923c">Presentation</div>
+          <div class="layer-desc">Translation, encryption, compression (SSL/TLS, JPEG)</div>
+          <div class="layer-device">TLS, Codecs</div>
+        </div>
+        <div class="layer-box" style="background:rgba(250,204,21,0.1);border-left-color:#facc15">
+          <div class="layer-num" style="color:#facc15">5</div>
+          <div class="layer-name" style="color:#facc15">Session</div>
+          <div class="layer-desc">Manages sessions, login/logout, sync (NetBIOS, RPC)</div>
+          <div class="layer-device">APIs, Sockets</div>
+        </div>
+        <div class="layer-box" style="background:rgba(34,211,238,0.1);border-left-color:#22d3ee">
+          <div class="layer-num" style="color:#22d3ee">4</div>
+          <div class="layer-name" style="color:#22d3ee">Transport</div>
+          <div class="layer-desc">End-to-end delivery, error checking (TCP, UDP)</div>
+          <div class="layer-device">TCP / UDP</div>
+        </div>
+        <div class="layer-box" style="background:rgba(37,99,235,0.12);border-left-color:#3b82f6">
+          <div class="layer-num" style="color:#3b82f6">3</div>
+          <div class="layer-name" style="color:#3b82f6">Network</div>
+          <div class="layer-desc">Logical addressing &amp; routing (IP, ICMP, ARP)</div>
+          <div class="layer-device">Router, L3 Switch</div>
+        </div>
+        <div class="layer-box" style="background:rgba(34,197,94,0.1);border-left-color:#22c55e">
+          <div class="layer-num" style="color:#22c55e">2</div>
+          <div class="layer-name" style="color:#22c55e">Data Link</div>
+          <div class="layer-desc">Physical addressing (MAC), frames, error detection</div>
+          <div class="layer-device">Switch, Bridge</div>
+        </div>
+        <div class="layer-box" style="background:rgba(248,113,113,0.1);border-left-color:#f87171">
+          <div class="layer-num" style="color:#f87171">1</div>
+          <div class="layer-name" style="color:#f87171">Physical</div>
+          <div class="layer-desc">Bits on the wire — cables, signals, voltages (Ethernet, Wi-Fi)</div>
+          <div class="layer-device">Hub, Cable, NIC</div>
+        </div>
+      </div>
+      <div>
+        <div class="analogy-box" style="margin-bottom:14px">
+          <div class="analogy-label">💡 Remember the Mnemonic</div>
+          <p style="font-family:'JetBrains Mono',monospace;font-size:16px;text-align:center;margin:8px 0;color:var(--text-primary)">
+            <strong style="color:#a855f7">A</strong>ll
+            <strong style="color:#fb923c">P</strong>eople
+            <strong style="color:#facc15">S</strong>eem
+            <strong style="color:#22d3ee">T</strong>o
+            <strong style="color:#3b82f6">N</strong>eed
+            <strong style="color:#22c55e">D</strong>ata
+            <strong style="color:#f87171">P</strong>rocessing
+          </p>
+          <p style="text-align:center;font-size:12px;margin-top:4px">(Layer 7 → Layer 1, top to bottom)</p>
+        </div>
+        <div class="card accent-blue">
+          <div class="card-title" style="margin-bottom:8px">📬 Analogy: Sending a Letter</div>
+          <ul class="bullet-list">
+            <li><strong>L7: App</strong> — You write the message</li>
+            <li><strong>L6: Presentation</strong> — Translate to language receiver understands</li>
+            <li><strong>L5: Session</strong> — Open the conversation, maintain it</li>
+            <li><strong>L4: Transport</strong> — Seal the envelope, add return address</li>
+            <li><strong>L3: Network</strong> — Post office routing it between cities</li>
+            <li><strong>L2: Data Link</strong> — Mail truck to correct street</li>
+            <li><strong>L1: Physical</strong> — The actual truck &amp; road</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════════════════════
+       SLIDE 20 — OSI LAYERS 7-5 (Upper Layers)
+  ════════════════════════════════════════════════════════ -->
+  <section class="slide" id="slide-osi-upper">
+    <div class="section-badge">🏗️ OSI Model — Upper Layers</div>
+    <h2 class="slide-title">OSI Layers 7, 6 &amp; 5</h2>
+    <p class="slide-subtitle">The Upper Layers — closest to the user, handle application-level concerns</p>
+    <div class="three-col">
+      <div class="card" style="border-color:rgba(168,85,247,0.4);background:linear-gradient(160deg,rgba(168,85,247,0.1),rgba(13,21,37,0.9))">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+          <div style="width:34px;height:34px;border-radius:8px;background:rgba(168,85,247,0.2);border:1px solid rgba(168,85,247,0.4);display:flex;align-items:center;justify-content:center;color:#a855f7;font-weight:900;font-size:16px">7</div>
+          <div>
+            <div class="card-title" style="color:#a855f7">Application</div>
+            <div style="font-size:11px;color:var(--text-muted)">User Interface</div>
+          </div>
+        </div>
+        <ul class="bullet-list">
+          <li>Network services to <strong>end-user applications</strong></li>
+          <li>Protocols: <strong>HTTP, HTTPS, FTP, DNS, SMTP, SSH</strong></li>
+          <li>This is what YOU interact with</li>
+        </ul>
+        <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border)">
+          <div style="font-size:11px;color:var(--text-muted);margin-bottom:6px">PDU (Data Unit)</div>
+          <span class="tag tag-purple">Data</span>
+        </div>
+      </div>
+      <div class="card" style="border-color:rgba(251,146,60,0.4);background:linear-gradient(160deg,rgba(251,146,60,0.1),rgba(13,21,37,0.9))">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+          <div style="width:34px;height:34px;border-radius:8px;background:rgba(251,146,60,0.2);border:1px solid rgba(251,146,60,0.4);display:flex;align-items:center;justify-content:center;color:#fb923c;font-weight:900;font-size:16px">6</div>
+          <div>
+            <div class="card-title" style="color:#fb923c">Presentation</div>
+            <div style="font-size:11px;color:var(--text-muted)">Translator</div>
+          </div>
+        </div>
+        <ul class="bullet-list">
+          <li><strong>Translates</strong> data formats</li>
+          <li><strong>Encrypts/Decrypts</strong> (SSL/TLS)</li>
+          <li><strong>Compresses</strong> data (ZIP, JPEG, MP4)</li>
+          <li>Ensures both sides speak same "language"</li>
+        </ul>
+        <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border)">
+          <div style="font-size:11px;color:var(--text-muted);margin-bottom:6px">PDU</div>
+          <span class="tag tag-orange">Data</span>
+        </div>
+      </div>
+      <div class="card" style="border-color:rgba(250,204,21,0.4);background:linear-gradient(160deg,rgba(250,204,21,0.08),rgba(13,21,37,0.9))">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+          <div style="width:34px;height:34px;border-radius:8px;background:rgba(250,204,21,0.15);border:1px solid rgba(250,204,21,0.4);display:flex;align-items:center;justify-content:center;color:#facc15;font-weight:900;font-size:16px">5</div>
+          <div>
+            <div class="card-title" style="color:#facc15">Session</div>
+            <div style="font-size:11px;color:var(--text-muted)">Dialog Manager</div>
+          </div>
+        </div>
+        <ul class="bullet-list">
+          <li><strong>Opens, maintains, closes</strong> sessions</li>
+          <li>Login → Use → Logout lifecycle</li>
+          <li>Protocols: <strong>NetBIOS, RPC, PPTP</strong></li>
+          <li>Manages half/full duplex communication</li>
+        </ul>
+        <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border)">
+          <div style="font-size:11px;color:var(--text-muted);margin-bottom:6px">PDU</div>
+          <span class="tag tag-yellow">Data</span>
+        </div>
+      </div>
+    </div>
+    <div class="analogy-box" style="margin-top:16px;max-width:900px">
+      <div class="analogy-label">💡 Analogy — Video Call</div>
+      <p><strong>L7</strong>: You talk to your friend · <strong>L6</strong>: Your voice is encoded to digital packets (H.264 codec, TLS encryption) · <strong>L5</strong>: Zoom manages your session — connecting you, keeping you joined, handling disconnects</p>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════════════════════
+       SLIDE 21 — OSI LAYERS 4-2 (Middle Layers)
+  ════════════════════════════════════════════════════════ -->
+  <section class="slide" id="slide-osi-middle">
+    <div class="section-badge">🏗️ OSI Model — Middle Layers</div>
+    <h2 class="slide-title">OSI Layers 4, 3 &amp; 2</h2>
+    <p class="slide-subtitle">Transport, Network, Data Link — the core delivery mechanism</p>
+    <div class="three-col">
+      <div class="card" style="border-color:rgba(34,211,238,0.4);background:linear-gradient(160deg,rgba(34,211,238,0.08),rgba(13,21,37,0.9))">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+          <div style="width:34px;height:34px;border-radius:8px;background:rgba(34,211,238,0.15);border:1px solid rgba(34,211,238,0.4);display:flex;align-items:center;justify-content:center;color:#22d3ee;font-weight:900;font-size:16px">4</div>
+          <div>
+            <div class="card-title" style="color:#22d3ee">Transport</div>
+            <div style="font-size:11px;color:var(--text-muted)">End-to-End Delivery</div>
+          </div>
+        </div>
+        <ul class="bullet-list">
+          <li><strong>Segments</strong> data into chunks</li>
+          <li>Assigns <strong>port numbers</strong> (e.g., 80, 443)</li>
+          <li>Flow control &amp; error recovery</li>
+          <li>TCP (reliable) or UDP (fast)</li>
+        </ul>
+        <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border)">
+          <div style="font-size:11px;color:var(--text-muted);margin-bottom:6px">PDU &amp; Device</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <span class="tag tag-cyan">Segment</span>
+            <span class="tag tag-cyan">Firewall</span>
+          </div>
+        </div>
+      </div>
+      <div class="card" style="border-color:rgba(59,130,246,0.4);background:linear-gradient(160deg,rgba(37,99,235,0.1),rgba(13,21,37,0.9))">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+          <div style="width:34px;height:34px;border-radius:8px;background:rgba(37,99,235,0.2);border:1px solid rgba(59,130,246,0.4);display:flex;align-items:center;justify-content:center;color:#3b82f6;font-weight:900;font-size:16px">3</div>
+          <div>
+            <div class="card-title" style="color:#3b82f6">Network</div>
+            <div style="font-size:11px;color:var(--text-muted)">Routing &amp; Addressing</div>
+          </div>
+        </div>
+        <ul class="bullet-list">
+          <li><strong>Logical addressing</strong> — IP addresses</li>
+          <li>Determines <strong>best path</strong> (routing)</li>
+          <li>Protocols: <strong>IP, ICMP, ARP, OSPF, BGP</strong></li>
+          <li>Breaks data into <strong>packets</strong></li>
+        </ul>
+        <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border)">
+          <div style="font-size:11px;color:var(--text-muted);margin-bottom:6px">PDU &amp; Device</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <span class="tag tag-blue">Packet</span>
+            <span class="tag tag-blue">Router</span>
+          </div>
+        </div>
+      </div>
+      <div class="card" style="border-color:rgba(34,197,94,0.4);background:linear-gradient(160deg,rgba(34,197,94,0.08),rgba(13,21,37,0.9))">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+          <div style="width:34px;height:34px;border-radius:8px;background:rgba(34,197,94,0.15);border:1px solid rgba(34,197,94,0.4);display:flex;align-items:center;justify-content:center;color:#22c55e;font-weight:900;font-size:16px">2</div>
+          <div>
+            <div class="card-title" style="color:#22c55e">Data Link</div>
+            <div style="font-size:11px;color:var(--text-muted)">Physical Addressing</div>
+          </div>
+        </div>
+        <ul class="bullet-list">
+          <li><strong>MAC addressing</strong> (source &amp; dest)</li>
+          <li>Frames data for physical transmission</li>
+          <li>Error detection (CRC checksum)</li>
+          <li>Sublayers: <strong>LLC &amp; MAC</strong></li>
+        </ul>
+        <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border)">
+          <div style="font-size:11px;color:var(--text-muted);margin-bottom:6px">PDU &amp; Device</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <span class="tag tag-green">Frame</span>
+            <span class="tag tag-green">Switch</span>
+            <span class="tag tag-green">Bridge</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="info-box" style="margin-top:16px;max-width:900px">
+      <strong>Key insight:</strong> Layer 3 (Router) moves data between networks based on IP. Layer 2 (Switch) moves data within the same network based on MAC. They work together — IP finds the city, MAC finds the door.
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════════════════════
+       SLIDE 22 — OSI LAYER 1 PHYSICAL
+  ════════════════════════════════════════════════════════ -->
+  <section class="slide" id="slide-osi-physical">
+    <div class="section-badge">🏗️ OSI Model — Layer 1</div>
+    <h2 class="slide-title">OSI Layer 1 — Physical</h2>
+    <p class="slide-subtitle">The lowest layer — raw bits on physical media</p>
+    <div class="two-col" style="align-items:center;gap:32px">
+      <div>
+        <div class="card" style="border-color:rgba(248,113,113,0.4);background:linear-gradient(160deg,rgba(248,113,113,0.08),rgba(13,21,37,0.9));margin-bottom:16px">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+            <span style="font-size:32px">🔌</span>
+            <div>
+              <div class="card-title" style="font-size:18px;color:#f87171">Layer 1: Physical</div>
+              <div style="font-size:12px;color:var(--text-muted)">Bits · Signals · Media</div>
+            </div>
+          </div>
+          <ul class="bullet-list">
+            <li>Deals with <strong>raw bits (0s and 1s)</strong></li>
+            <li>Defines electrical/optical signals, cables, connectors</li>
+            <li>Media types: <strong>Copper, Fiber Optic, Wireless (radio)</strong></li>
+            <li>No concept of MAC or IP — just voltage patterns</li>
+            <li>Speed, duplex, cable specs defined here</li>
+          </ul>
+        </div>
+        <div class="analogy-box">
+          <div class="analogy-label">💡 Analogy — Sound Waves</div>
+          <p>Layer 1 is like the <strong>actual sounds waves</strong> traveling through air when you speak. It's purely physical — vibrations, wire voltages, light pulses. No meaning, just raw signal.</p>
+        </div>
+      </div>
+      <div>
+        <div class="card-grid" style="max-width:100%;grid-template-columns:1fr 1fr;gap:12px">
+          <div class="card" style="text-align:center;padding:14px">
+            <div style="font-size:28px;margin-bottom:6px">🔧</div>
+            <div class="card-title" style="font-size:13px">Cables</div>
+            <div class="card-text">Cat5e, Cat6, Coaxial, Fiber optic (Single/Multi-mode)</div>
+          </div>
+          <div class="card" style="text-align:center;padding:14px">
+            <div style="font-size:28px;margin-bottom:6px">📡</div>
+            <div class="card-title" style="font-size:13px">Wireless</div>
+            <div class="card-text">Radio waves — Wi-Fi (2.4GHz / 5GHz), Bluetooth</div>
+          </div>
+          <div class="card" style="text-align:center;padding:14px">
+            <div style="font-size:28px;margin-bottom:6px">🔌</div>
+            <div class="card-title" style="font-size:13px">Connectors</div>
+            <div class="card-text">RJ-45, BNC, LC (fiber), SFP modules</div>
+          </div>
+          <div class="card" style="text-align:center;padding:14px">
+            <div style="font-size:28px;margin-bottom:6px">🔀</div>
+            <div class="card-title" style="font-size:13px">Device</div>
+            <div class="card-text">Hub, Repeater, Cable (NIC at this layer sends signals)</div>
+          </div>
+        </div>
+        <div class="info-box" style="margin-top:12px">
+          <strong>PDU at Layer 1:</strong> <span style="font-family:'JetBrains Mono'">Bit</span> — the fundamental unit of data (0 or 1)
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════════════════════
+       SLIDE 23 — OSI vs TCP/IP COMPARISON
+  ════════════════════════════════════════════════════════ -->
+  <section class="slide" id="slide-osi-vs-tcpip">
+    <div class="section-badge">🏗️ OSI vs TCP/IP</div>
+    <h2 class="slide-title">OSI Model vs TCP/IP Model</h2>
+    <p class="slide-subtitle">Two models — same goal, different granularity</p>
+    <div class="two-col" style="align-items:center;gap:32px">
+      <div class="diagram-container">
+        <svg width="420" height="310" viewBox="0 0 420 310">
+          <!-- OSI stack -->
+          <text x="85" y="18" text-anchor="middle" fill="#94a3b8" font-size="11" font-family="Inter" font-weight="700" letter-spacing="1">OSI MODEL</text>
+          <rect x="10" y="25" width="150" height="35" rx="7" fill="rgba(168,85,247,0.2)" stroke="#a855f7" stroke-width="1.2"/>
+          <text x="85" y="47" text-anchor="middle" fill="#a855f7" font-size="12" font-family="Inter" font-weight="700">7 — Application</text>
+          <rect x="10" y="65" width="150" height="35" rx="7" fill="rgba(251,146,60,0.15)" stroke="#fb923c" stroke-width="1.2"/>
+          <text x="85" y="87" text-anchor="middle" fill="#fb923c" font-size="12" font-family="Inter" font-weight="700">6 — Presentation</text>
+          <rect x="10" y="105" width="150" height="35" rx="7" fill="rgba(250,204,21,0.12)" stroke="#facc15" stroke-width="1.2"/>
+          <text x="85" y="127" text-anchor="middle" fill="#facc15" font-size="12" font-family="Inter" font-weight="700">5 — Session</text>
+          <rect x="10" y="145" width="150" height="35" rx="7" fill="rgba(34,211,238,0.12)" stroke="#22d3ee" stroke-width="1.2"/>
+          <text x="85" y="167" text-anchor="middle" fill="#22d3ee" font-size="12" font-family="Inter" font-weight="700">4 — Transport</text>
+          <rect x="10" y="185" width="150" height="35" rx="7" fill="rgba(37,99,235,0.15)" stroke="#3b82f6" stroke-width="1.2"/>
+          <text x="85" y="207" text-anchor="middle" fill="#3b82f6" font-size="12" font-family="Inter" font-weight="700">3 — Network</text>
+          <rect x="10" y="225" width="150" height="35" rx="7" fill="rgba(34,197,94,0.12)" stroke="#22c55e" stroke-width="1.2"/>
+          <text x="85" y="247" text-anchor="middle" fill="#22c55e" font-size="12" font-family="Inter" font-weight="700">2 — Data Link</text>
+          <rect x="10" y="265" width="150" height="35" rx="7" fill="rgba(248,113,113,0.12)" stroke="#f87171" stroke-width="1.2"/>
+          <text x="85" y="287" text-anchor="middle" fill="#f87171" font-size="12" font-family="Inter" font-weight="700">1 — Physical</text>
+
+          <!-- TCP/IP stack -->
+          <text x="335" y="18" text-anchor="middle" fill="#94a3b8" font-size="11" font-family="Inter" font-weight="700" letter-spacing="1">TCP/IP MODEL</text>
+          <rect x="260" y="25" width="150" height="115" rx="7" fill="rgba(168,85,247,0.15)" stroke="#a855f7" stroke-width="1.2"/>
+          <text x="335" y="90" text-anchor="middle" fill="#a855f7" font-size="13" font-family="Inter" font-weight="700">Application</text>
+          <text x="335" y="108" text-anchor="middle" fill="#7c3aed" font-size="10" font-family="Inter">(App + Pres + Session)</text>
+          <rect x="260" y="145" width="150" height="35" rx="7" fill="rgba(34,211,238,0.12)" stroke="#22d3ee" stroke-width="1.2"/>
+          <text x="335" y="167" text-anchor="middle" fill="#22d3ee" font-size="13" font-family="Inter" font-weight="700">Transport</text>
+          <rect x="260" y="185" width="150" height="35" rx="7" fill="rgba(37,99,235,0.15)" stroke="#3b82f6" stroke-width="1.2"/>
+          <text x="335" y="207" text-anchor="middle" fill="#3b82f6" font-size="13" font-family="Inter" font-weight="700">Internet</text>
+          <rect x="260" y="225" width="150" height="75" rx="7" fill="rgba(34,197,94,0.12)" stroke="#22c55e" stroke-width="1.2"/>
+          <text x="335" y="268" text-anchor="middle" fill="#22c55e" font-size="13" font-family="Inter" font-weight="700">Network Access</text>
+          <text x="335" y="283" text-anchor="middle" fill="#166534" font-size="10" font-family="Inter">(Data Link + Physical)</text>
+
+          <!-- Alignment lines -->
+          <line x1="162" y1="42" x2="258" y2="87" stroke="rgba(168,85,247,0.3)" stroke-width="1" stroke-dasharray="4,3"/>
+          <line x1="162" y1="82" x2="258" y2="87" stroke="rgba(168,85,247,0.3)" stroke-width="1" stroke-dasharray="4,3"/>
+          <line x1="162" y1="122" x2="258" y2="87" stroke="rgba(168,85,247,0.3)" stroke-width="1" stroke-dasharray="4,3"/>
+          <line x1="162" y1="163" x2="258" y2="163" stroke="rgba(34,211,238,0.3)" stroke-width="1" stroke-dasharray="4,3"/>
+          <line x1="162" y1="203" x2="258" y2="203" stroke="rgba(37,99,235,0.3)" stroke-width="1" stroke-dasharray="4,3"/>
+          <line x1="162" y1="243" x2="258" y2="263" stroke="rgba(34,197,94,0.3)" stroke-width="1" stroke-dasharray="4,3"/>
+          <line x1="162" y1="283" x2="258" y2="263" stroke="rgba(34,197,94,0.3)" stroke-width="1" stroke-dasharray="4,3"/>
+        </svg>
+      </div>
+      <div>
+        <table class="compare-table" style="font-size:12px;margin:0 0 14px 0">
+          <thead>
+            <tr><th>Feature</th><th>OSI</th><th>TCP/IP</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Layers</td><td>7</td><td>4</td></tr>
+            <tr><td>Purpose</td><td>Reference model</td><td>Practical model</td></tr>
+            <tr><td>Created by</td><td>ISO (1984)</td><td>ARPA/DoD (1970s)</td></tr>
+            <tr><td>Used in practice?</td><td>Teaching &amp; theory</td><td>✅ Yes, the internet</td></tr>
+            <tr><td>Flexibility</td><td>Protocol-independent</td><td>TCP/IP suite only</td></tr>
+          </tbody>
+        </table>
+        <div class="analogy-box">
+          <div class="analogy-label">💡 Key Distinction</div>
+          <p>OSI is like a <strong>detailed architectural blueprint</strong> — it helps you understand every aspect of networking theory. TCP/IP is the <strong>actual building</strong> that was constructed. Both are essential knowledge.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════════════════════
+       SLIDE 24 — RECAP SECTION 4
+  ════════════════════════════════════════════════════════ -->
+  <section class="slide" id="slide-recap4">
+    <div class="section-badge">✅ Quick Recap</div>
+    <h2 class="slide-title">Section 4 Recap</h2>
+    <p class="slide-subtitle">OSI Model — What we just learned</p>
+    <div class="recap-list">
+      <div class="recap-item"><div class="check">✓</div><div>OSI has <strong>7 layers</strong>: Physical → Data Link → Network → Transport → Session → Presentation → Application</div></div>
+      <div class="recap-item"><div class="check">✓</div><div><strong>Layer 1</strong>: Bits/cable/hub · <strong>Layer 2</strong>: Frames/MAC/switch · <strong>Layer 3</strong>: Packets/IP/router</div></div>
+      <div class="recap-item"><div class="check">✓</div><div><strong>Layer 4</strong>: Segments/TCP/UDP · <strong>Layer 5</strong>: Sessions · <strong>Layer 6</strong>: Encryption · <strong>Layer 7</strong>: Apps</div></div>
+      <div class="recap-item"><div class="check">✓</div><div>OSI L5, L6, L7 = TCP/IP Application layer (they're merged in practice)</div></div>
+      <div class="recap-item"><div class="check">✓</div><div>Mnemonic: <strong>"All People Seem To Need Data Processing"</strong> (L7 to L1)</div></div>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════════════════════
+       SLIDE 25 — QUIZ (Questions 1–3)
+  ════════════════════════════════════════════════════════ -->
+  <section class="slide" id="slide-quiz">
+    <div class="section-badge">🎯 Knowledge Check</div>
+    <h2 class="slide-title">Quiz Time!</h2>
+    <p class="slide-subtitle" id="quiz-progress-text">Question 1 of 5 — Test your understanding</p>
+    <div class="quiz-question" id="quiz-question-text"></div>
+    <div class="quiz-options" id="quiz-options-container"></div>
+    <div class="quiz-result" id="quiz-result-text"></div>
+    <div class="quiz-nav">
+      <button class="quiz-btn" id="quiz-next-btn" onclick="nextQuestion()">Next Question →</button>
+      <button class="quiz-btn" id="quiz-reset-btn" onclick="resetQuiz()" style="display:none;background:rgba(34,197,94,0.15);border-color:rgba(34,197,94,0.4);color:var(--green-300)">🔄 Restart Quiz</button>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════════════════════
+       SLIDE 26 — FINAL SUMMARY
+  ════════════════════════════════════════════════════════ -->
+  <section class="slide" id="slide-summary">
+    <div class="section-badge">🎓 Module 1 Complete</div>
+    <h2 class="slide-title">Final Summary</h2>
+    <p class="slide-subtitle">Everything you've mastered in Module 1: Network Fundamentals</p>
+    <div class="card-grid cols-4" style="max-width:1100px;margin-bottom:16px">
+      <div class="card accent-blue" style="text-align:center">
+        <div style="font-size:36px;margin-bottom:8px">🌐</div>
+        <div class="card-title">Section 1</div>
+        <div class="card-text">Networks, LAN/MAN/WAN, Star/Bus/Ring/Mesh topologies, Client-Server</div>
+      </div>
+      <div class="card accent-cyan" style="text-align:center">
+        <div style="font-size:36px;margin-bottom:8px">🔢</div>
+        <div class="card-title">Section 2</div>
+        <div class="card-text">IP (logical, routable, dynamic) vs MAC (physical, permanent, local)</div>
+      </div>
+      <div class="card accent-purple" style="text-align:center">
+        <div style="font-size:36px;margin-bottom:8px">📡</div>
+        <div class="card-title">Section 3</div>
+        <div class="card-text">TCP/IP 4-layer model, TCP vs UDP, encapsulation &amp; data flow</div>
+      </div>
+      <div class="card accent-green" style="text-align:center">
+        <div style="font-size:36px;margin-bottom:8px">🏗️</div>
+        <div class="card-title">Section 4</div>
+        <div class="card-text">OSI 7-layer model, PDUs per layer, devices, OSI vs TCP/IP</div>
+      </div>
+    </div>
+    <div class="analogy-box" style="max-width:900px;margin-bottom:16px">
+      <div class="analogy-label">🚀 What's Next — Module 2 Preview</div>
+      <p>Coming up: <strong>Network Devices in Depth</strong> — Routers, Switches, Firewalls, NAT, Subnetting, and VLSM. You now have the foundation needed to understand how all these components work!</p>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;position:relative;z-index:2">
+      <span class="tag tag-green">✅ Networks Understood</span>
+      <span class="tag tag-green">✅ IP &amp; MAC Mastered</span>
+      <span class="tag tag-green">✅ TCP/IP Known</span>
+      <span class="tag tag-green">✅ OSI Layers Learned</span>
+    </div>
+  </section>
+
+</div>
+
+<!-- Navigation -->
+<div id="nav-buttons">
+  <button class="nav-btn" id="btn-prev" onclick="changeSlide(-1)" title="Previous (← Arrow)">←</button>
+  <span id="slide-info">1 / 26</span>
+  <button class="nav-btn" id="btn-next" onclick="changeSlide(1)" title="Next (→ Arrow)">→</button>
+</div>
+
+<!-- TOC Dots -->
+<div id="toc-dots"></div>
+
+<script>
+// ═══════════════════════════════════════════════════
+//  SLIDE ENGINE
+// ═══════════════════════════════════════════════════
+const slides = Array.from(document.querySelectorAll('.slide'));
+const totalSlides = slides.length;
+let currentSlide = 0;
+let isAnimating = false;
+
+// Build TOC dots
+const tocDots = document.getElementById('toc-dots');
+slides.forEach((_, i) => {
+  const dot = document.createElement('div');
+  dot.className = 'toc-dot' + (i === 0 ? ' active' : '');
+  dot.title = `Slide ${i + 1}`;
+  dot.onclick = () => goToSlide(i);
+  tocDots.appendChild(dot);
+});
+
+function updateUI() {
+  // Progress bar
+  document.getElementById('progress-bar').style.width = ((currentSlide + 1) / totalSlides * 100) + '%';
+  // Counter
+  document.getElementById('slide-info').textContent = (currentSlide + 1) + ' / ' + totalSlides;
+  // TOC dots
+  document.querySelectorAll('.toc-dot').forEach((d, i) => {
+    d.classList.toggle('active', i === currentSlide);
+  });
+}
+
+function goToSlide(index) {
+  if (index === currentSlide || isAnimating) return;
+  isAnimating = true;
+  const direction = index > currentSlide ? 1 : -1;
+
+  slides[currentSlide].classList.add('exit-left');
+  slides[currentSlide].classList.remove('active');
+
+  setTimeout(() => {
+    slides[currentSlide].classList.remove('exit-left');
+    currentSlide = index;
+    slides[currentSlide].classList.add('active');
+    updateUI();
+    setTimeout(() => { isAnimating = false; }, 500);
+  }, 400);
+}
+
+function changeSlide(dir) {
+  const next = currentSlide + dir;
+  if (next >= 0 && next < totalSlides) goToSlide(next);
+}
+
+// Keyboard navigation
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ') changeSlide(1);
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') changeSlide(-1);
+  if (e.key === 'Home') goToSlide(0);
+  if (e.key === 'End') goToSlide(totalSlides - 1);
+});
+
+// Touch swipe
+let touchStartX = 0;
+document.addEventListener('touchstart', e => { touchStartX = e.changedTouches[0].screenX; });
+document.addEventListener('touchend', e => {
+  const dx = e.changedTouches[0].screenX - touchStartX;
+  if (Math.abs(dx) > 50) changeSlide(dx < 0 ? 1 : -1);
+});
+
+updateUI();
+
+// ═══════════════════════════════════════════════════
+//  QUIZ ENGINE
+// ═══════════════════════════════════════════════════
+const quizData = [
+  {
+    question: "Which network type typically covers a single building or floor and provides the highest speed?",
+    options: ["WAN (Wide Area Network)", "MAN (Metropolitan Area Network)", "LAN (Local Area Network)", "CAN (Campus Area Network)"],
+    correct: 2,
+    explanation: "LAN (Local Area Network) covers small areas like offices/homes and provides speeds of 1–10 Gbps with very low latency."
+  },
+  {
+    question: "What does MAC address stand for, and what makes it unique?",
+    options: ["Machine Access Code — changes with DHCP", "Media Access Control — permanently burned into hardware", "Multiple Address Control — assigned by ISP", "Main Address Code — can be changed in software"],
+    correct: 1,
+    explanation: "MAC = Media Access Control. It is permanently burned into the NIC by the manufacturer and never changes (though it can be spoofed in software)."
+  },
+  {
+    question: "A user is watching a live sports stream. Which transport protocol is the stream MOST LIKELY using? Why?",
+    options: ["TCP — because reliability is critical for video", "UDP — because speed matters more than perfect delivery", "FTP — because streaming uses file transfer protocol", "ICMP — because it's the internet control protocol"],
+    correct: 1,
+    explanation: "UDP is used for streaming because a slightly dropped frame is acceptable, but lag is not. TCP's overhead and retransmission delays would cause buffering."
+  },
+  {
+    question: "At which OSI layer does a SWITCH primarily operate?",
+    options: ["Layer 1 — Physical (it manages cables)", "Layer 3 — Network (it uses IP addresses)", "Layer 2 — Data Link (it uses MAC addresses)", "Layer 4 — Transport (it uses port numbers)"],
+    correct: 2,
+    explanation: "Switches operate at Layer 2 (Data Link). They use MAC address tables to decide which port to forward frames to within a local network."
+  },
+  {
+    question: "What is the correct mapping of OSI Layers 5, 6, and 7 in the TCP/IP model?",
+    options: ["They map to the TCP/IP Transport layer", "They map to the TCP/IP Internet layer", "They map to the TCP/IP Network Access layer", "They all map to the single TCP/IP Application layer"],
+    correct: 3,
+    explanation: "In TCP/IP, the Application layer combines OSI's Session (5), Presentation (6), and Application (7) layers into one practical layer."
+  }
+];
+
+let currentQuestion = 0;
+let score = 0;
+let answered = false;
+
+function loadQuestion() {
+  const q = quizData[currentQuestion];
+  document.getElementById('quiz-progress-text').textContent = `Question ${currentQuestion + 1} of ${quizData.length} — Test your understanding`;
+  document.getElementById('quiz-question-text').textContent = q.question;
+  document.getElementById('quiz-result-text').textContent = '';
+  document.getElementById('quiz-result-text').style.color = '';
+  document.getElementById('quiz-next-btn').style.display = 'none';
+  document.getElementById('quiz-reset-btn').style.display = 'none';
+  answered = false;
+
+  const container = document.getElementById('quiz-options-container');
+  container.innerHTML = '';
+  const letters = ['A', 'B', 'C', 'D'];
+  q.options.forEach((opt, i) => {
+    const btn = document.createElement('div');
+    btn.className = 'quiz-option';
+    btn.id = `quiz-opt-${i}`;
+    btn.innerHTML = `<span class="opt-letter">${letters[i]}</span>${opt}`;
+    btn.onclick = () => selectAnswer(i);
+    container.appendChild(btn);
+  });
+}
+
+function selectAnswer(selected) {
+  if (answered) return;
+  answered = true;
+
+  const q = quizData[currentQuestion];
+  const options = document.querySelectorAll('.quiz-option');
+  options.forEach((opt, i) => {
+    opt.style.pointerEvents = 'none';
+    if (i === q.correct) opt.classList.add('correct');
+    else if (i === selected && selected !== q.correct) opt.classList.add('wrong');
+  });
+
+  const resultEl = document.getElementById('quiz-result-text');
+  if (selected === q.correct) {
+    score++;
+    resultEl.textContent = '✅ Correct! ' + q.explanation;
+    resultEl.style.color = 'var(--green-400)';
+  } else {
+    resultEl.textContent = '❌ Incorrect. ' + q.explanation;
+    resultEl.style.color = 'var(--red-400)';
+  }
+
+  document.getElementById('quiz-next-btn').style.display = 'block';
+  document.getElementById('quiz-next-btn').textContent =
+    currentQuestion < quizData.length - 1 ? 'Next Question →' : `See Results (${score}/${quizData.length})`;
+}
+
+function nextQuestion() {
+  if (!answered) return;
+  if (currentQuestion < quizData.length - 1) {
+    currentQuestion++;
+    loadQuestion();
+  } else {
+    // Show final result
+    const pct = Math.round((score / quizData.length) * 100);
+    document.getElementById('quiz-question-text').textContent =
+      `You scored ${score} out of ${quizData.length} — ${pct}% 🎉`;
+    document.getElementById('quiz-options-container').innerHTML = `
+      <div style="display:flex;flex-direction:column;align-items:center;gap:16px;margin-top:8px">
+        <div class="score-circle">
+          <span class="score-num">${pct}%</span>
+          <span class="score-label">${score}/${quizData.length} correct</span>
+        </div>
+        <div class="info-box" style="max-width:600px;text-align:center">
+          ${pct === 100 ? '🏆 Perfect score! You\'ve mastered Module 1 fundamentals.' :
+            pct >= 80 ? '🎯 Great job! Review any missed concepts and you\'re ready for Module 2.' :
+            pct >= 60 ? '📚 Good effort! Consider reviewing the sections where you missed questions.' :
+            '🔄 Keep studying! Review all four sections and try again.'}
+        </div>
+      </div>`;
+    document.getElementById('quiz-progress-text').textContent = 'Quiz Complete!';
+    document.getElementById('quiz-result-text').textContent = '';
+    document.getElementById('quiz-next-btn').style.display = 'none';
+    document.getElementById('quiz-reset-btn').style.display = 'block';
+  }
+}
+
+function resetQuiz() {
+  currentQuestion = 0;
+  score = 0;
+  answered = false;
+  loadQuestion();
+}
+
+// Initialize quiz when slide is first shown
+const quizSlide = document.getElementById('slide-quiz');
+const quizObserver = new MutationObserver(() => {
+  if (quizSlide.classList.contains('active')) {
+    loadQuestion();
+    quizObserver.disconnect();
+  }
+});
+quizObserver.observe(quizSlide, { attributes: true });
+
+// Also init if already active
+if (quizSlide.classList.contains('active')) loadQuestion();
+</script>
+</body>
+</html>
